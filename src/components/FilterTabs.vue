@@ -1,0 +1,29 @@
+<script setup lang="ts">
+defineProps<{
+  tabs: { label: string; count: number; countClass?: string }[];
+  modelValue: string;
+}>();
+
+defineEmits<{
+  "update:modelValue": [value: string];
+}>();
+</script>
+
+<template>
+  <div class="flex items-center bg-surface-container-low p-0.5 rounded-full border border-surface-container-high gap-1">
+    <button
+      v-for="tab in tabs"
+      :key="tab.label"
+      class="px-3 py-1 rounded-full text-[11px] transition-all"
+      :class="
+        modelValue === tab.label
+          ? 'bg-chip text-on-surface font-medium shadow-sm'
+          : 'text-on-surface-variant hover:bg-surface-hover hover:text-on-surface'
+      "
+      @click="$emit('update:modelValue', tab.label)"
+    >
+      {{ tab.label }}
+      <span class="ml-1" :class="tab.countClass ?? 'text-outline font-light'">{{ tab.count.toLocaleString() }}</span>
+    </button>
+  </div>
+</template>
