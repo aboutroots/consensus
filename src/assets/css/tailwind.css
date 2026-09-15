@@ -15,19 +15,19 @@
   --color-surface-container-high: #2b292f;
   --color-surface-container-highest: #35333a;
   --color-surface-variant: #353438;
-  --color-primary: #b2ccc1;
-  --color-primary-container: #8ea89d;
+  --color-primary: #a9d7c4;
+  --color-primary-container: #8ab09e;
   --color-on-primary: #1d352d;
-  --color-on-primary-container: #e4ece8;
+  --color-on-primary-container: #eff5f2;
   --color-secondary: #dfb6a7;
   --color-secondary-container: #52362c;
   --color-on-secondary-container: #f2cfc2;
   --color-tertiary: #d0c5b0;
   --color-tertiary-container: #4a4436;
   --color-tertiary-fixed-dim: #d0c5b0;
-  --color-on-surface: #ede8e5;
-  --color-on-surface-variant: #aba4a9;
-  --color-outline: #78727b;
+  --color-on-surface: #f7f4f2;
+  --color-on-surface-variant: #c6bfc4;
+  --color-outline: #8a848f;
   --color-outline-variant: #38343c;
   --color-outline-delicate: #2d2a33;
 
@@ -41,20 +41,18 @@
   --color-panel-border: #242129;
   --color-chip: #2c2933;
   --color-track: #292730;
-  --color-kept-container: #18231e;
+  --color-kept-container: #122c1e;
   --color-passed-container: #2d2427;
-  --color-kept-chip: #1e2823;
-  --color-crumb-accent: #cfc8ca;
+  --color-kept-chip: #173523;
+  --color-crumb-accent: #e2dce0;
   --color-main: #151418;
 
   /* Preview/viewer-specific shades (floating pill chrome, decision/status
      accents, filmstrip) that aren't covered by the palette above. */
   --color-viewer-pill: #1b1a1f;
-  --color-primary-chip-bg: #232926;
-  --color-secondary-chip-bg: #2a2223;
-  --color-consensus-bg: #23352c;
-  --color-consensus-border: #425d4f;
-  --color-consensus-text: #b5cebe;
+  --color-consensus-bg: #163c28;
+  --color-consensus-border: #356b4f;
+  --color-consensus-text: #9ee0bb;
   --color-reject: #b87870;
   --color-reject-bg: #232023;
   --color-reject-bg-hover: #382627;

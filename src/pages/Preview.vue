@@ -36,11 +36,6 @@ const hints = [
   { keys: ["Esc"], label: "Grid" },
 ];
 
-const decisions: { name: string; decision: string; tone: "primary" | "secondary" }[] = [
-  { name: "Micha", decision: "Kept", tone: "primary" },
-  { name: "Edytka", decision: "Kept", tone: "secondary" },
-];
-
 const thumbnails: {
   src: string;
   alt: string;
@@ -78,11 +73,6 @@ function handleSelect(number: number) {
       @full-preview="openFullPreview"
     />
     <PhotoViewer
-    session-name="Joint Triage"
-    pool-label="Union Pool (170)"
-    filename="IMG_0582_RAW.CR3"
-    index-label="(42 of 170)"
-    :decisions="decisions"
     image-src="https://lh3.googleusercontent.com/aida-public/AB6AXuCVS1CQZFcRJxPvDdwc3XxhIWDq-DIgz2w4QBrY3mnrJizKIvAFZtBhiubk0GvemN8VsuocYZErpbSzfo-gtpRlzjamUgjew5QJHs-pshOgkkQK51FD3V5_ImdnqSL1Kyxpixzm2wqX0iOtcdN-6bQ6LjcrEKnk-1DNKl8NR9OiCjphe1LhoyO5HfERhijqSZgE7-IRZySdOBIUA0hGsBwjRpX1GglxQkb7s5RdXR3ZRi9vdoxX8GEP"
     image-alt="Stunning ultra-sharp dusk view of Lake Saimaa in Finland with completely glass-calm deep blue water reflecting a dramatic violet and peach twilight sky, dense silhouettes of pine and birch forest along granite rocky shorelines, crisp mist floating softly over the water surface, exquisite color fidelity, subtle natural dark vignette, professional medium-format photographic composition."
     camera="EOS R5"

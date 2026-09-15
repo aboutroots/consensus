@@ -3,16 +3,10 @@ import { ref } from "vue";
 import AssetInfoPill from "@/components/AssetInfoPill.vue";
 import CameraExifPill from "@/components/CameraExifPill.vue";
 import Filmstrip from "@/components/Filmstrip.vue";
-import SessionPill from "@/components/SessionPill.vue";
 import StatusRibbon from "@/components/StatusRibbon.vue";
 import ViewerActionBar from "@/components/ViewerActionBar.vue";
 
-const props = defineProps<{
-  sessionName: string;
-  poolLabel: string;
-  filename: string;
-  indexLabel: string;
-  decisions: { name: string; decision: string; tone?: "primary" | "secondary" }[];
+defineProps<{
   imageSrc: string;
   imageAlt: string;
   camera: string;
@@ -51,11 +45,7 @@ function toggleZoom() {
     class="relative w-full flex-1 min-h-0 overflow-hidden select-none bg-main flex flex-col justify-between"
   >
     <header class="relative z-30 w-full px-5 pt-4 flex items-start justify-between pointer-events-none">
-      <SessionPill :session-name="sessionName" :pool-label="poolLabel" />
       <AssetInfoPill
-        :filename="filename"
-        :index-label="indexLabel"
-        :decisions="decisions"
         :zoom-label="zoomed ? '1:1' : 'Fit'"
         :zoom-icon="zoomed ? 'zoom_in' : 'fit_screen'"
         @toggle-zoom="toggleZoom"
