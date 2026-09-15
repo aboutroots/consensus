@@ -48,7 +48,7 @@ function toggleZoom() {
 
 <template>
   <section
-    class="relative w-full h-[calc(100vh-2.25rem)] overflow-hidden select-none bg-main flex flex-col justify-between"
+    class="relative w-full flex-1 min-h-0 overflow-hidden select-none bg-main flex flex-col justify-between"
   >
     <header class="relative z-30 w-full px-5 pt-4 flex items-start justify-between pointer-events-none">
       <SessionPill :session-name="sessionName" :pool-label="poolLabel" />

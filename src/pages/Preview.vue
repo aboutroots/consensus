@@ -1,5 +1,32 @@
 <script setup lang="ts">
+import { ref } from "vue";
+import { useRouter } from "vue-router";
+import GalleryControlStrip from "@/components/GalleryControlStrip.vue";
 import PhotoViewer from "@/components/PhotoViewer.vue";
+
+const router = useRouter();
+const zoom = ref<"sm" | "md" | "lg">("md");
+
+function openFullPreview() {
+  router.push("/preview");
+}
+
+const stats = {
+  reviewed: 342,
+  total: 1000,
+  chips: [
+    { label: "chosen", count: 84, textClass: "text-primary", dotClass: "bg-primary-container" },
+    { label: "passed", count: 218, textClass: "text-secondary", dotClass: "bg-secondary/70" },
+    { label: "undecided", count: 40, textClass: "text-on-surface-variant", dotClass: "bg-outline" },
+  ],
+};
+
+const progressSegments = [
+  { percent: 8.4, colorClass: "bg-primary-container" },
+  { percent: 21.8, colorClass: "bg-secondary/70" },
+  { percent: 4, colorClass: "bg-outline/50" },
+  { percent: 65.8, colorClass: "bg-track" },
+];
 
 const hints = [
   { keys: ["←", "→"], label: "Step" },
@@ -37,7 +64,20 @@ function handleSelect(number: number) {
 </script>
 
 <template>
-  <PhotoViewer
+  <div class="flex flex-col w-full h-[calc(100vh-2.25rem-2rem)]">
+    <GalleryControlStrip
+      :reviewed="stats.reviewed"
+      :total="stats.total"
+      :chips="stats.chips"
+      :segments="progressSegments"
+      :tabs="[]"
+      active-filter=""
+      :zoom="zoom"
+      :show-filters="false"
+      @update:zoom="zoom = $event"
+      @full-preview="openFullPreview"
+    />
+    <PhotoViewer
     session-name="Joint Triage"
     pool-label="Union Pool (170)"
     filename="IMG_0582_RAW.CR3"
@@ -56,4 +96,5 @@ function handleSelect(number: number) {
     :active-number="42"
     @select="handleSelect"
   />
+  </div>
 </template>
