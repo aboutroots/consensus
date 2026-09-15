@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
+import { useRouter } from "vue-router";
 import BottomStatusBar from "@/components/BottomStatusBar.vue";
 import FilterTabs from "@/components/FilterTabs.vue";
 import PhotoGrid from "@/components/PhotoGrid.vue";
@@ -7,8 +8,13 @@ import ProgressBar from "@/components/ProgressBar.vue";
 import StatsSummary from "@/components/StatsSummary.vue";
 import ZoomToggle from "@/components/ZoomToggle.vue";
 
+const router = useRouter();
 const zoom = ref<"sm" | "md" | "lg">("md");
 const activeFilter = ref("All");
+
+function openFullPreview() {
+  router.push("/preview");
+}
 
 const stats = {
   reviewed: 342,
@@ -82,7 +88,7 @@ const photos: {
       <div class="flex items-center justify-between gap-space-md pt-0.5">
         <FilterTabs v-model="activeFilter" :tabs="filterTabs" />
         <div class="flex items-center gap-2.5 shrink-0">
-          <ZoomToggle v-model="zoom" />
+          <ZoomToggle v-model="zoom" @full-preview="openFullPreview" />
           <div class="flex items-center gap-1 text-outline pl-1">
             <button
               class="w-7 h-7 flex items-center justify-center rounded-full hover:bg-surface-container hover:text-on-surface transition-colors"

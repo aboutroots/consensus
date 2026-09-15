@@ -5,6 +5,7 @@ defineProps<{
 
 defineEmits<{
   "update:modelValue": [value: "sm" | "md" | "lg"];
+  "full-preview": [];
 }>();
 
 const sizes: { value: "sm" | "md" | "lg"; label: string }[] = [
@@ -28,6 +29,15 @@ const sizes: { value: "sm" | "md" | "lg"; label: string }[] = [
       @click="$emit('update:modelValue', size.value)"
     >
       {{ size.label }}
+    </button>
+    <div class="h-3.5 w-[1px] bg-outline-variant mx-0.5" />
+    <button
+      class="flex items-center gap-1 h-5 px-2 rounded-full text-[11px] text-on-surface-variant hover:bg-surface-hover hover:text-on-surface transition-colors"
+      title="Open full-screen preview"
+      @click="$emit('full-preview')"
+    >
+      <span class="material-symbols-outlined text-[13px]">fit_screen</span>
+      Full Preview
     </button>
   </div>
 </template>
