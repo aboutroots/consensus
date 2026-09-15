@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import AppSidebar from "@/components/AppSidebar.vue";
 import AppTopbar from "@/components/AppTopbar.vue";
+import BottomStatusBar from "@/components/BottomStatusBar.vue";
 </script>
 
 <template>
@@ -11,4 +12,5 @@ import AppTopbar from "@/components/AppTopbar.vue";
       <router-view />
     </main>
   </div>
+  <BottomStatusBar />
 </template>
