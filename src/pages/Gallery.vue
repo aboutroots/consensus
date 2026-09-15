@@ -1,11 +1,8 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import { useRouter } from "vue-router";
-import FilterTabs from "@/components/FilterTabs.vue";
+import GalleryControlStrip from "@/components/GalleryControlStrip.vue";
 import PhotoGrid from "@/components/PhotoGrid.vue";
-import ProgressBar from "@/components/ProgressBar.vue";
-import StatsSummary from "@/components/StatsSummary.vue";
-import ZoomToggle from "@/components/ZoomToggle.vue";
 
 const router = useRouter();
 const zoom = ref<"sm" | "md" | "lg">("md");
@@ -182,40 +179,18 @@ const photos: {
 
 <template>
   <div class="flex flex-col w-full">
-    <div
-      class="sticky top-9 z-30 w-full bg-panel-strip/95 backdrop-blur-md px-space-lg py-2.5 flex flex-col gap-2 border-b border-divider"
-    >
-      <div class="flex items-center justify-between gap-space-md">
-        <StatsSummary
-          :reviewed="stats.reviewed"
-          :total="stats.total"
-          :chips="stats.chips"
-        />
-      </div>
-
-      <ProgressBar :segments="progressSegments" />
-
-      <div class="flex items-center justify-between gap-space-md pt-0.5">
-        <FilterTabs v-model="activeFilter" :tabs="filterTabs" />
-        <div class="flex items-center gap-2.5 shrink-0">
-          <ZoomToggle v-model="zoom" @full-preview="openFullPreview" />
-          <div class="flex items-center gap-1 text-outline pl-1">
-            <button
-              class="w-7 h-7 flex items-center justify-center rounded-full hover:bg-surface-container hover:text-on-surface transition-colors"
-              title="Adjust sort"
-            >
-              <span class="material-symbols-outlined text-[16px]">tune</span>
-            </button>
-            <button
-              class="w-7 h-7 flex items-center justify-center rounded-full hover:bg-surface-container hover:text-on-surface transition-colors"
-              title="Filter attributes"
-            >
-              <span class="material-symbols-outlined text-[16px]">sort</span>
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
+    <GalleryControlStrip
+      :reviewed="stats.reviewed"
+      :total="stats.total"
+      :chips="stats.chips"
+      :segments="progressSegments"
+      :tabs="filterTabs"
+      :active-filter="activeFilter"
+      :zoom="zoom"
+      @update:active-filter="activeFilter = $event"
+      @update:zoom="zoom = $event"
+      @full-preview="openFullPreview"
+    />
 
     <div class="w-full px-space-lg py-4 pb-16">
       <PhotoGrid :zoom="zoom" :photos="photos" />
