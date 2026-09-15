@@ -1,18 +1,14 @@
 <script setup lang="ts">
-import FilmstripThumbnail from "@/components/FilmstripThumbnail.vue";
+import PhotoCard from "@/components/PhotoCard.vue";
 
 defineProps<{
-  thumbnails: {
+  photos: {
     src: string;
     alt: string;
-    number: number;
-    state: "keep" | "maybe" | "reject" | "pending";
+    filename: string;
+    index: string;
+    status: "kept" | "passed" | "undecided";
   }[];
-  activeNumber: number;
-}>();
-
-defineEmits<{
-  select: [number: number];
 }>();
 </script>
 
@@ -20,16 +16,15 @@ defineEmits<{
   <div
     class="pointer-events-auto w-full max-w-4xl bg-strip/85 backdrop-blur-md p-1.5 rounded-xl border border-outline-delicate/80 shadow-xl"
   >
-    <div class="grid grid-cols-9 gap-1.5 items-center h-16">
-      <FilmstripThumbnail
-        v-for="thumb in thumbnails"
-        :key="thumb.number"
-        :src="thumb.src"
-        :alt="thumb.alt"
-        :number="thumb.number"
-        :state="thumb.state"
-        :active="thumb.number === activeNumber"
-        @select="$emit('select', thumb.number)"
+    <div class="grid grid-cols-9 gap-1.5">
+      <PhotoCard
+        v-for="photo in photos"
+        :key="photo.filename"
+        :src="photo.src"
+        :alt="photo.alt"
+        :filename="photo.filename"
+        :index="photo.index"
+        :status="photo.status"
       />
     </div>
   </div>

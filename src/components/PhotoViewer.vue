@@ -16,13 +16,13 @@ defineProps<{
   iso: string;
   statusLabel: string;
   hints: { keys: string[]; label: string }[];
-  thumbnails: {
+  photos: {
     src: string;
     alt: string;
-    number: number;
-    state: "keep" | "maybe" | "reject" | "pending";
+    filename: string;
+    index: string;
+    status: "kept" | "passed" | "undecided";
   }[];
-  activeNumber: number;
 }>();
 
 defineEmits<{
@@ -30,7 +30,6 @@ defineEmits<{
   reject: [];
   previous: [];
   next: [];
-  select: [number: number];
 }>();
 
 const zoomed = ref(false);
@@ -73,7 +72,7 @@ function toggleZoom() {
         @previous="$emit('previous')"
         @next="$emit('next')"
       />
-      <Filmstrip :thumbnails="thumbnails" :active-number="activeNumber" @select="(n: number) => $emit('select', n)" />
+      <Filmstrip :photos="photos" />
     </footer>
   </section>
 </template>
