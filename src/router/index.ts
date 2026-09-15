@@ -11,6 +11,11 @@ const routes = [
         component: () => import("@/pages/Gallery.vue"),
       },
       {
+        path: "preview",
+        name: "preview",
+        component: () => import("@/pages/Preview.vue"),
+      },
+      {
         path: "home",
         name: "home",
         component: () => import("@/pages/home.vue"),
