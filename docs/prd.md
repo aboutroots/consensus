@@ -31,19 +31,20 @@ Collection                      e.g. "Finland 2026"          (unlimited)
 ├── Original Negatives          all source photos, e.g. 1,000
 └── Selection Pass              e.g. "Pass 1 — First Cull"   (unlimited per collection)
     ├── Person                  one per participant           (unlimited per pass, removable)
-    ├── Together                joint review mode
+    ├── Together                joint, non-blind participant
     └── Results                 comparison / reveal mode
 ```
 
 - **Collection**: a named set of references to photos on disk. It never copies files.
 - **Original Negatives**: the full set of source photos of a collection. Every collection has exactly one.
-- **Selection Pass**: one round of narrowing. A collection has any number of passes, and a pass works on a subset of the collection's photos.
+- **Selection Pass**: one round of narrowing. A collection has any number of passes. A pass contains a hand-picked subset of the collection's photos (see §4, step 7).
 - **Participant (Person)**: a name string (e.g. "Micha", "Edytka", "Leon"). It exists only within a pass. The app must not assume two participants.
+- **Together**: a built-in participant of every pass that represents the group deciding jointly. It records decisions exactly like a person, but is not blind.
 - **Mode**: how the pass is being viewed right now: a specific person (blind), Together, or Results.
 
 ### 3.2 Decisions
 
-A decision belongs to **pass + photo + participant**. The same photo can have different decisions from different participants.
+A decision belongs to **pass + photo + participant**, where Together counts as a participant. The same photo can have different decisions from different participants.
 
 The decision has three states:
 
@@ -51,7 +52,7 @@ The decision has three states:
 |---|---|---|
 | chosen | Chosen / Keep | Participant wants the photo |
 | passed | Passed / Reject | Participant does not want the photo |
-| undecided | Undecided | No decision yet (default) |
+| undecided | Undecided | No decision yet (default). A decision can be cleared back to this state. |
 
 There is **no "maybe"** and **no rating** in scope. The UI must not depend on them, but the model should not make them impossible to add later.
 
@@ -63,9 +64,10 @@ Decisions are durable. Creating a new pass from earlier results never alters the
 2. **Create a pass.** "+ Add Selection Pass" under the collection.
 3. **Add participants.** "+ Add Person" inside the pass. People can be removed.
 4. **Independent (blind) review.** Each person opens their own node and decides on every photo. See §5.1.
-5. **Results.** Once everyone is done, the Results node reveals and compares all decisions. See §5.3.
-6. **Together.** The participants sit together and decide jointly. See §5.2.
-7. **Next pass.** A new pass is built from a subset of the previous one, for example the union of everyone's chosen photos, and the cycle repeats.
+5. **Together.** The participants sit together and decide jointly. See §5.2.
+6. **Results.** The Results node reveals and compares all decisions, including Together's. See §5.3.
+7. **Next pass.** The user multi-selects photos in a gallery view, then right-clicks and picks **Create new pass**. The new pass contains exactly those photos, and the cycle repeats.
+8. **Export.** The final photos are exported to a folder. See §6.4.
 
 ## 5. Modes
 
@@ -79,15 +81,17 @@ Decisions are durable. Creating a new pass from earlier results never alters the
   - any visual difference caused by someone else's decision
 - Participant colours are hidden entirely in this mode.
 - The goal is that one person's choices cannot influence another's.
+- Blind mode is an honour system. Nothing stops a person from opening someone else's node, and the app does not need to prevent it. What it must guarantee is that a person's own view never shows other people's decisions.
 
 ### 5.2 Together (joint review)
 
-- There is no blinding. Participants decide jointly, one decision per photo.
+- Together behaves like one more participant: it has its own chosen / passed / undecided decision per photo.
+- Unlike a person, it is not blind. Together can see every participant's decisions.
 - The target speed is two people going through ~170 photos without fighting the interface.
 
 ### 5.3 Results (reveal / comparison)
 
-- Shows each participant's decision side by side, and makes agreement and disagreement obvious at a glance:
+- Shows each participant's decision side by side (Together included), and makes agreement and disagreement obvious at a glance:
 
   ```
             Micha  Edytka
@@ -98,7 +102,7 @@ Decisions are durable. Creating a new pass from earlier results never alters the
 
 - Candidate views: everyone chose it, chosen by me, chosen by someone else, only <person>, disagreements, all.
 - Participant colours are allowed here.
-- Results is where a subset gets turned into the next pass (e.g. "union": every photo chosen by at least one person; 100 + 100 picks with 30 in common gives 170).
+- The filters here make it quick to hand-pick the input of the next pass. For example: filter to "chosen by anyone", select all, then **Create new pass**.
 
 ## 6. Screens
 
@@ -125,13 +129,30 @@ From top to bottom:
 
    The cards carry no EXIF data.
 
+**Multi-select and context menu.** Photos in the grid can be multi-selected (click, Ctrl/Shift+click, select all). Right-clicking a selection opens a context menu with:
+- **Create new pass**: a new pass in the same collection containing the selected photos
+- **Export…**: see §6.4
+
+Multi-select here is separate from decisions: selecting a photo does not choose it.
+
 ### 6.3 Preview (single-photo review)
 
 - Same top bar and sidebar as the Gallery, plus the Gallery's stats/progress strip without filters.
 - A large image with zoom and a minimal EXIF pill.
-- **Decision bar**: Keep (`1`) and Reject (`2`), plus previous/next.
+- **Decision bar**: Keep (`1`), Reject (`2`), a Clear button that returns the photo to undecided, and previous/next.
 - A filmstrip underneath, using the same card styles as the Gallery.
 - The viewer should feel like a continuation of the Gallery, not a separate app. Getting back to the Gallery must be one action.
+
+### 6.4 Export
+
+Exports a set of photos (typically a multi-select from §6.2) to a folder the user picks. There are two formats:
+
+| Format | What happens |
+|---|---|
+| RAW | The original files are copied, byte for byte, from their source location into the destination folder. |
+| JPG | Each RAW file is decoded and written as a JPEG into the destination folder. |
+
+In both cases the originals are left untouched.
 
 ## 7. Interaction and performance
 
@@ -141,6 +162,7 @@ Throughput is the main goal. The loop is: browse → decide → next → decide 
 |---|---|
 | Keep / choose | `1` |
 | Reject / pass | `2` |
+| Clear decision | _not decided yet_ |
 | Previous / next photo | `←` / `→` |
 
 - Every action has a keyboard shortcut. Mouse use is optional.
@@ -163,7 +185,7 @@ Throughput is the main goal. The loop is: browse → decide → next → decide 
 ## 9. Out of scope
 
 - Editing or developing RAW files; writing sidecars or metadata to the originals
-- Uploading, syncing or cloud storage
+- Uploading, syncing or cloud storage. Export writes only to a local folder.
 - Accounts, authentication, permissions
 - "Maybe" state, star ratings
 - Portfolio / blog as special collection types. They are just passes.
@@ -177,7 +199,10 @@ The Gallery and Preview screens are built from the final design iteration as **s
 - a Pinia store
 - routing between people / Together / Results
 - keyboard handling
-- blind-mode enforcement
+- hiding other people's decisions in blind mode
+- multi-select, the context menu, and Create new pass
+- the Clear decision button
+- export
 
 Known gaps between the code and this document:
 
@@ -188,9 +213,7 @@ Known gaps between the code and this document:
 
 ## Open questions
 
-1. **Pass input**: what does a new pass contain? Options include the union of the previous pass's chosen photos, the Together keeps, or a subset picked by hand in Results. And can a pass be built from Original Negatives directly?
-2. **Together vs. Results**: are Together decisions a separate decision layer (like an extra participant), and does Results compare them alongside the individual ones? What order are the two meant to happen in?
-3. **Blind-mode trust**: with no accounts, anyone can click another person's node. Is an honour system enough, or should the app warn or confirm before a person's decisions are shown to someone else?
-4. **Undoing a decision**: how does a photo return to undecided? Pressing the same key again, or a dedicated key?
-5. **Getting the result out**: how do the final ~20 photos leave the app? Copy/export files, a filename list, or nothing (out of scope)?
-6. **App data location**: where are the decisions and the thumbnail cache stored? Per collection next to the photos, or in the app data directory?
+1. **App data location**: where are the decisions and the thumbnail cache stored? Per collection next to the photos, or in the app data directory?
+2. **Clear shortcut**: which key clears a decision?
+3. **JPG export settings**: quality, size, and whether to use the RAW's embedded preview or a full decode.
+4. **Name collisions on export**: overwrite, skip, or rename when a file already exists in the destination.
