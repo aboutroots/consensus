@@ -52,6 +52,10 @@ watch(
   { immediate: true },
 );
 
+watch(currentIndex, (index) => {
+  if (index === -1 && cards.value.length > 0) router.replace(galleryLocation(props.view));
+});
+
 watch([currentIndex, () => images.urls], () => {
   for (const offset of PRELOAD_OFFSETS) {
     const neighbour = navigable.value[currentIndex.value + offset];

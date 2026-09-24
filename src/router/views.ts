@@ -7,7 +7,7 @@ export type GalleryView =
   | { kind: "results"; passId: number };
 
 /** Reads the gallery view encoded in a route's params, or null for routes outside any view. */
-export function viewFromRoute(route: Pick<RouteLocationNormalizedLoaded, "name" | "params">): GalleryView | null {
+export function viewFromRoute(route: { name?: unknown; params: Record<string, unknown> }): GalleryView | null {
   const param = (key: string) => Number(route.params[key]);
   switch (route.name) {
     case "negatives":

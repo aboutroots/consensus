@@ -2,14 +2,31 @@
 import { watchEffect } from "vue";
 import { useRouter } from "vue-router";
 import { useOpenFolder } from "@/composables/useOpenFolder";
-import { galleryLocation } from "@/router/views";
+import { galleryLocation, viewFromRoute, type GalleryView } from "@/router/views";
 import { useLibraryStore } from "@/stores/library";
+import { useUiStore } from "@/stores/ui";
 
 const library = useLibraryStore();
+const ui = useUiStore();
 const router = useRouter();
 const { openFolder, error } = useOpenFolder();
 
+/** Whether everything a view refers to still exists. */
+function exists(view: GalleryView): boolean {
+  if (view.kind === "negatives") return Boolean(library.collectionById(view.collectionId));
+  if (view.kind === "results") return Boolean(library.passById(view.passId));
+  return Boolean(library.participantById(view.passId, view.participantId));
+}
+
+/** Reopens the last session's route when it still leads somewhere, else the first Collection. */
 watchEffect(() => {
+  if (!library.loaded) return;
+  const saved = ui.lastRoute ? router.resolve(ui.lastRoute) : null;
+  const savedView = saved ? viewFromRoute(saved) : null;
+  if (saved && savedView && exists(savedView)) {
+    router.replace(saved.fullPath);
+    return;
+  }
   const first = library.collections[0];
   if (first) router.replace(galleryLocation({ kind: "negatives", collectionId: first.id }));
 });

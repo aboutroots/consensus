@@ -1,5 +1,5 @@
 import { acceptHMRUpdate, defineStore } from "pinia";
-import { ref } from "vue";
+import { ref, watch, type Ref } from "vue";
 import type { DecisionState } from "@/domain/decision";
 import type { ResultsFilter } from "@/domain/results";
 
@@ -8,16 +8,54 @@ export type PhotoFilter = "all" | DecisionState;
 
 export type GridZoom = "sm" | "md" | "lg";
 
-/** Where the user is looking, beyond what the route encodes. */
-export const useUiStore = defineStore("ui", () => {
-  /** The Photo last shown in the single-photo viewer, so the gallery can bring it back into view. */
-  const lastPhotoId = ref<number | null>(null);
-  const filter = ref<PhotoFilter>("all");
-  const zoom = ref<GridZoom>("md");
-  /** Which Photos the Results view shows. */
-  const resultsFilter = ref<ResultsFilter>({ kind: "all" });
+const STORAGE_KEY = "consensus.ui";
 
-  return { lastPhotoId, filter, zoom, resultsFilter };
+function readSaved(): Record<string, unknown> {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}");
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * Where the user is looking, beyond what the route encodes, plus the last route itself. Everything
+ * here is saved in the browser storage, so reopening the app returns to the same place; losing it
+ * only means starting from the first Collection.
+ */
+export const useUiStore = defineStore("ui", () => {
+  const saved = readSaved();
+  const restore = <T>(key: string, fallback: T): Ref<T> => ref((saved[key] as T) ?? fallback) as Ref<T>;
+
+  /** The Photo last shown in the single-photo viewer, so the gallery can bring it back into view. */
+  const lastPhotoId = restore<number | null>("lastPhotoId", null);
+  const filter = restore<PhotoFilter>("filter", "all");
+  const zoom = restore<GridZoom>("zoom", "md");
+  /** Which Photos the Results view shows. */
+  const resultsFilter = restore<ResultsFilter>("resultsFilter", { kind: "all" });
+  /** Full path of the last route inside a Collection, to reopen on start. */
+  const lastRoute = restore<string | null>("lastRoute", null);
+
+  watch(
+    [lastPhotoId, filter, zoom, resultsFilter, lastRoute],
+    () => {
+      const state = {
+        lastPhotoId: lastPhotoId.value,
+        filter: filter.value,
+        zoom: zoom.value,
+        resultsFilter: resultsFilter.value,
+        lastRoute: lastRoute.value,
+      };
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {
+        // Storage can be unavailable; the app then simply starts fresh next time.
+      }
+    },
+    { deep: true },
+  );
+
+  return { lastPhotoId, filter, zoom, resultsFilter, lastRoute };
 });
 
 if (import.meta.hot) import.meta.hot.accept(acceptHMRUpdate(useUiStore, import.meta.hot));

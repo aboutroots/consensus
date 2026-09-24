@@ -16,13 +16,23 @@ onMounted(() => library.load());
 
 const ui = useUiStore();
 
-/** Filters belong to the view they were set in; moving between gallery and viewer keeps them. */
+/**
+ * Filters belong to the view they were set in; moving between gallery and viewer keeps them, and so
+ * does the first navigation after start, which restores the previous session's view.
+ */
 watch(
   () => viewFromRoute(route),
   (view, previous) => {
-    if (sameView(view, previous)) return;
+    if (!previous || sameView(view, previous)) return;
     ui.filter = "all";
     ui.resultsFilter = { kind: "all" };
+  },
+);
+
+watch(
+  () => route.fullPath,
+  () => {
+    if (viewFromRoute(route)) ui.lastRoute = route.fullPath;
   },
 );
 
