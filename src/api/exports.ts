@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 
-export type ExportFormat = "raw";
+/** "raw" copies the original file; "jpg" develops it into a JPEG of at most 5 MB. */
+export type ExportFormat = "raw" | "jpg";
 
 /** How to handle a file of the same name in the destination; "ask" only reports the clash. */
 export type OnConflict = "ask" | "overwrite" | "skip" | "keep-both";

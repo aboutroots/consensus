@@ -164,6 +164,10 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
           <span class="material-symbols-outlined text-[15px] text-tertiary">file_copy</span>
           Export RAW files…
         </button>
+        <button class="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-surface-hover text-left" @click="exportSelection('jpg')">
+          <span class="material-symbols-outlined text-[15px] text-tertiary">image</span>
+          Export JPGs (max 5 MB)…
+        </button>
       </template>
     </ContextMenu>
   </div>
