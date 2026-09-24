@@ -27,3 +27,6 @@ dist-ssr
 .dolt/
 *.db
 .beads-credential-key
+
+# Local sample RAW files for manual testing
+demo_photos/
