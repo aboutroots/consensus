@@ -86,7 +86,7 @@ mod tests {
         let files = [PathBuf::from("/p/A.RAF"), PathBuf::from("/p/B.RAF")];
         let collection = collections::create(conn, "Finland", &files).unwrap();
         let photo_ids: Vec<i64> = collections::photos(conn, collection.id).unwrap().iter().map(|p| p.id).collect();
-        let pass = passes::create(conn, collection.id, &photo_ids).unwrap();
+        let pass = passes::create(conn, collection.id, &photo_ids, None).unwrap();
         let person = passes::add_person(conn, pass.id, "Micha").unwrap();
         (pass.id, person.id, photo_ids)
     }

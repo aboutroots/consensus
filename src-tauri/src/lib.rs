@@ -55,8 +55,14 @@ fn list_passes(db: State<Db>) -> CommandResult<Vec<Pass>> {
 }
 
 /// Creates a Pass in a Collection over `photo_ids`, or over all its Original Negatives when omitted.
+/// A missing or blank `name` becomes "Pass N".
 #[tauri::command]
-fn create_pass(db: State<Db>, collection_id: i64, photo_ids: Option<Vec<i64>>) -> CommandResult<Pass> {
+fn create_pass(
+    db: State<Db>,
+    collection_id: i64,
+    photo_ids: Option<Vec<i64>>,
+    name: Option<String>,
+) -> CommandResult<Pass> {
     let mut conn = db.0.lock().unwrap();
     let photo_ids = match photo_ids {
         Some(ids) => ids,
@@ -66,7 +72,7 @@ fn create_pass(db: State<Db>, collection_id: i64, photo_ids: Option<Vec<i64>>) -
             .map(|photo| photo.id)
             .collect(),
     };
-    passes::create(&mut conn, collection_id, &photo_ids)
+    passes::create(&mut conn, collection_id, &photo_ids, name.as_deref())
 }
 
 #[tauri::command]

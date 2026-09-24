@@ -27,14 +27,18 @@ pub struct Pass {
     pub participants: Vec<Participant>,
 }
 
-/// Creates a Pass named "Pass N" in a Collection, over `photo_ids` in the given order, together
-/// with its Together Participant. Fails if any Photo is not in the Collection.
-pub fn create(conn: &mut Connection, collection_id: i64, photo_ids: &[i64]) -> Result<Pass, String> {
+/// Creates a Pass in a Collection over `photo_ids` in the given order, together with its Together
+/// Participant. A missing or blank `name` becomes "Pass N". Fails if any Photo is not in the
+/// Collection.
+pub fn create(conn: &mut Connection, collection_id: i64, photo_ids: &[i64], name: Option<&str>) -> Result<Pass, String> {
     let tx = conn.transaction().map_err(|e| e.to_string())?;
     let existing: i64 = tx
         .query_row("SELECT COUNT(*) FROM passes WHERE collection_id = ?1", params![collection_id], |r| r.get(0))
         .map_err(|e| e.to_string())?;
-    let name = format!("Pass {}", existing + 1);
+    let name = match name.map(str::trim) {
+        Some(name) if !name.is_empty() => name.to_owned(),
+        _ => format!("Pass {}", existing + 1),
+    };
     tx.execute("INSERT INTO passes (collection_id, name) VALUES (?1, ?2)", params![collection_id, name])
         .map_err(|e| e.to_string())?;
     let pass_id = tx.last_insert_rowid();
@@ -171,11 +175,13 @@ mod tests {
         let mut conn = open_in_memory();
         let (collection_id, photo_ids) = collection(&mut conn, "Finland");
 
-        let first = create(&mut conn, collection_id, &photo_ids).unwrap();
-        let second = create(&mut conn, collection_id, &photo_ids[..1]).unwrap();
+        let first = create(&mut conn, collection_id, &photo_ids, None).unwrap();
+        let second = create(&mut conn, collection_id, &photo_ids[..1], Some("  ")).unwrap();
+        let named = create(&mut conn, collection_id, &photo_ids[..1], Some(" Finalists ")).unwrap();
 
         assert_eq!((first.name.as_str(), first.photo_count), ("Pass 1", 3));
         assert_eq!((second.name.as_str(), second.photo_count), ("Pass 2", 1));
+        assert_eq!(named.name, "Finalists");
         let names: Vec<&str> = first.participants.iter().map(|p| p.name.as_str()).collect();
         assert_eq!(names, [TOGETHER]);
         assert!(first.participants[0].is_together);
@@ -186,7 +192,7 @@ mod tests {
         let mut conn = open_in_memory();
         let (collection_id, photo_ids) = collection(&mut conn, "Finland");
 
-        let pass = create(&mut conn, collection_id, &[photo_ids[2], photo_ids[0]]).unwrap();
+        let pass = create(&mut conn, collection_id, &[photo_ids[2], photo_ids[0]], None).unwrap();
 
         let filenames: Vec<String> = photos(&conn, pass.id).unwrap().into_iter().map(|p| p.filename).collect();
         assert_eq!(filenames, ["C.RAF", "A.RAF"]);
@@ -200,7 +206,7 @@ mod tests {
         let other = collections::create(&mut conn, "Other", &files).unwrap();
         let foreign = collections::photos(&conn, other.id).unwrap()[0].id;
 
-        assert!(create(&mut conn, finland, &[foreign]).is_err());
+        assert!(create(&mut conn, finland, &[foreign], None).is_err());
         assert!(list(&conn).unwrap().is_empty());
     }
 
@@ -208,7 +214,7 @@ mod tests {
     fn person_names_must_be_present_unique_and_not_together() {
         let mut conn = open_in_memory();
         let (collection_id, photo_ids) = collection(&mut conn, "Finland");
-        let pass = create(&mut conn, collection_id, &photo_ids).unwrap();
+        let pass = create(&mut conn, collection_id, &photo_ids, None).unwrap();
 
         assert!(add_person(&conn, pass.id, "  ").is_err());
         assert!(add_person(&conn, pass.id, "together").is_err());
@@ -223,8 +229,8 @@ mod tests {
     fn removing_a_person_touches_only_their_pass() {
         let mut conn = open_in_memory();
         let (collection_id, photo_ids) = collection(&mut conn, "Finland");
-        let first = create(&mut conn, collection_id, &photo_ids).unwrap();
-        let second = create(&mut conn, collection_id, &photo_ids).unwrap();
+        let first = create(&mut conn, collection_id, &photo_ids, None).unwrap();
+        let second = create(&mut conn, collection_id, &photo_ids, None).unwrap();
         let in_first = add_person(&conn, first.id, "Micha").unwrap();
         add_person(&conn, second.id, "Micha").unwrap();
 
