@@ -1,10 +1,12 @@
 mod collections;
 mod db;
+mod decisions;
 mod images;
 mod passes;
 
 use collections::{Collection, Photo};
 use db::Db;
+use decisions::{Decision, Verdict};
 use images::{PhotoImages, PhotoMetadata};
 use passes::{Participant, Pass};
 use std::path::{Path, PathBuf};
@@ -82,6 +84,17 @@ fn remove_person(db: State<Db>, participant_id: i64) -> CommandResult<()> {
     passes::remove_person(&db.0.lock().unwrap(), participant_id)
 }
 
+#[tauri::command]
+fn pass_decisions(db: State<Db>, pass_id: i64) -> CommandResult<Vec<Decision>> {
+    decisions::of_pass(&db.0.lock().unwrap(), pass_id).map_err(|e| e.to_string())
+}
+
+/// Records a Participant's verdict on a Photo; a null verdict clears it back to Undecided.
+#[tauri::command]
+fn set_decision(db: State<Db>, participant_id: i64, photo_id: i64, verdict: Option<Verdict>) -> CommandResult<()> {
+    decisions::set(&db.0.lock().unwrap(), participant_id, photo_id, verdict)
+}
+
 fn photo_path(db: &Db, photo_id: i64) -> CommandResult<PathBuf> {
     let conn = db.0.lock().unwrap();
     collections::photo_path(&conn, photo_id).map_err(|e| e.to_string())
@@ -137,7 +150,9 @@ pub fn run() {
             create_pass,
             pass_photos,
             add_person,
-            remove_person
+            remove_person,
+            pass_decisions,
+            set_decision
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
