@@ -2,15 +2,28 @@
 import AppSidebar from "@/components/AppSidebar.vue";
 import AppTopbar from "@/components/AppTopbar.vue";
 import BottomStatusBar from "@/components/BottomStatusBar.vue";
-import { computed, onMounted } from "vue";
+import { computed, onMounted, watch } from "vue";
 import { useRoute } from "vue-router";
-import { viewFromRoute } from "@/router/views";
+import { sameView, viewFromRoute } from "@/router/views";
 import { useLibraryStore } from "@/stores/library";
+import { useUiStore } from "@/stores/ui";
 
 const library = useLibraryStore();
 const route = useRoute();
 
 onMounted(() => library.load());
+
+const ui = useUiStore();
+
+/** Filters belong to the view they were set in; moving between gallery and viewer keeps them. */
+watch(
+  () => viewFromRoute(route),
+  (view, previous) => {
+    if (sameView(view, previous)) return;
+    ui.filter = "all";
+    ui.resultsFilter = { kind: "all" };
+  },
+);
 
 const breadcrumbs = computed(() => {
   const view = viewFromRoute(route);

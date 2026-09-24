@@ -6,9 +6,15 @@ import PhotoCard from "@/components/PhotoCard.vue";
 const props = defineProps<{
   zoom: "sm" | "md" | "lg";
   photos: PhotoCardData[];
+  /** Photo ids in the Selection. */
+  selected?: Set<number>;
 }>();
 
-defineEmits<{ open: [photoId: number] }>();
+defineEmits<{
+  open: [photoId: number];
+  select: [photoId: number, event: MouseEvent];
+  menu: [photoId: number, event: MouseEvent];
+}>();
 
 const gridClasses: Record<typeof props.zoom, string> = {
   sm: "grid-cols-3 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10 2xl:grid-cols-12 gap-2",
@@ -30,10 +36,13 @@ const gridClass = computed(() => gridClasses[props.zoom]);
       :index="photo.index"
       :status="photo.status"
       :markers="photo.markers"
+      :selected="selected?.has(photo.id)"
       :data-photo-id="photo.id"
       tabindex="0"
       class="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-container"
+      @click="$emit('select', photo.id, $event)"
       @dblclick="$emit('open', photo.id)"
+      @contextmenu.prevent="$emit('menu', photo.id, $event)"
       @keydown.enter="$emit('open', photo.id)"
     />
   </div>

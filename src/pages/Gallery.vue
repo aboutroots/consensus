@@ -1,23 +1,30 @@
 <script setup lang="ts">
-import { computed, nextTick, toRef, watch } from "vue";
-import type { GalleryView } from "@/router/views";
-import { previewLocation } from "@/router/views";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, toRef, watch } from "vue";
 import { useRouter } from "vue-router";
+import ContextMenu from "@/components/ContextMenu.vue";
 import GalleryControlStrip from "@/components/GalleryControlStrip.vue";
 import PhotoGrid from "@/components/PhotoGrid.vue";
 import { usePhotoCards } from "@/composables/usePhotoCards";
+import { useSelection } from "@/composables/useSelection";
 import { useViewSummary } from "@/composables/useViewSummary";
+import type { GalleryView } from "@/router/views";
+import { galleryLocation, previewLocation } from "@/router/views";
+import { useLibraryStore } from "@/stores/library";
 import { useUiStore } from "@/stores/ui";
 
 const props = defineProps<{ view: GalleryView }>();
 
 const router = useRouter();
+const library = useLibraryStore();
+const ui = useUiStore();
 
 const cards = usePhotoCards(toRef(props, "view"));
 const summary = useViewSummary(toRef(props, "view"), cards);
-const ui = useUiStore();
 
 const visibleCards = computed(() => summary.apply(cards.value));
+const selection = useSelection(computed(() => visibleCards.value.map((card) => card.id)));
+
+watch(() => props.view, selection.clear, { deep: true });
 
 /** Scrolls to and focuses the Photo last shown in the viewer, once its card is rendered. */
 watch(
@@ -39,6 +46,59 @@ function openFullPreview() {
   const first = visibleCards.value[0];
   if (first) openPhoto(first.id);
 }
+
+const menu = ref<{ x: number; y: number } | null>(null);
+const naming = ref(false);
+const passName = ref("");
+const menuError = ref<string | null>(null);
+const nameInput = ref<HTMLInputElement>();
+
+function openMenu(photoId: number, event: MouseEvent) {
+  selection.includeForMenu(photoId);
+  menu.value = { x: event.clientX, y: event.clientY };
+  naming.value = false;
+  menuError.value = null;
+}
+
+function closeMenu() {
+  menu.value = null;
+  naming.value = false;
+}
+
+async function startNaming() {
+  const collection = library.collectionOf(props.view);
+  passName.value = collection ? `Pass ${library.passesOf(collection.id).length + 1}` : "";
+  naming.value = true;
+  await nextTick();
+  nameInput.value?.select();
+}
+
+/** Creates a Pass holding exactly the selected Photos, in gallery order, and opens it. */
+async function createPassFromSelection() {
+  const collection = library.collectionOf(props.view);
+  if (!collection) return;
+  try {
+    const pass = await library.createPass(collection.id, selection.ids(), passName.value);
+    closeMenu();
+    const together = pass.participants.find((participant) => participant.isTogether);
+    if (together) router.push(galleryLocation({ kind: "participant", passId: pass.id, participantId: together.id }));
+  } catch (error) {
+    menuError.value = String(error);
+  }
+}
+
+function onKeydown(event: KeyboardEvent) {
+  if (event.target instanceof HTMLInputElement || menu.value) return;
+  if (event.key === "a" && (event.ctrlKey || event.metaKey)) {
+    event.preventDefault();
+    selection.selectAll();
+  } else if (event.key === "Escape") {
+    selection.clear();
+  }
+}
+
+onMounted(() => window.addEventListener("keydown", onKeydown));
+onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
 </script>
 
 <template>
@@ -57,10 +117,39 @@ function openFullPreview() {
     />
 
     <div class="w-full px-space-lg py-4 pb-16">
-      <PhotoGrid :zoom="ui.zoom" :photos="visibleCards" @open="openPhoto" />
+      <PhotoGrid
+        :zoom="ui.zoom"
+        :photos="visibleCards"
+        :selected="selection.selected.value"
+        @open="openPhoto"
+        @select="selection.click"
+        @menu="openMenu"
+      />
       <p v-if="cards.length && !visibleCards.length" class="py-16 text-center text-[12px] text-outline">
         No photos match {{ summary.activeLabel.value }}.
       </p>
     </div>
+
+    <ContextMenu v-if="menu" :x="menu.x" :y="menu.y" @close="closeMenu">
+      <form v-if="naming" class="px-3 py-2 space-y-1.5" @submit.prevent="createPassFromSelection">
+        <p class="text-[11px] text-on-surface-variant">
+          New pass with {{ selection.selected.value.size }} photo{{ selection.selected.value.size === 1 ? "" : "s" }}
+        </p>
+        <input
+          ref="nameInput"
+          v-model="passName"
+          class="w-full bg-surface-container border border-outline-delicate rounded px-1.5 py-0.5 text-[12px] text-on-surface outline-none focus:border-primary-container/60"
+        />
+        <p v-if="menuError" class="text-[10px] text-secondary">{{ menuError }}</p>
+      </form>
+      <button
+        v-else
+        class="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-surface-hover text-left"
+        @click="startNaming"
+      >
+        <span class="material-symbols-outlined text-[15px] text-primary-container">add_circle</span>
+        Create new pass… ({{ selection.selected.value.size }})
+      </button>
+    </ContextMenu>
   </div>
 </template>

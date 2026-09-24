@@ -21,9 +21,12 @@ export function listPasses(): Promise<Pass[]> {
   return invoke("list_passes");
 }
 
-/** Creates a Pass over `photoIds` in order, or over all Original Negatives when omitted. */
-export function createPass(collectionId: number, photoIds?: number[]): Promise<Pass> {
-  return invoke("create_pass", { collectionId, photoIds: photoIds ?? null });
+/**
+ * Creates a Pass over `photoIds` in order, or over all Original Negatives when omitted. A missing
+ * or blank name becomes "Pass N".
+ */
+export function createPass(collectionId: number, photoIds?: number[], name?: string): Promise<Pass> {
+  return invoke("create_pass", { collectionId, photoIds: photoIds ?? null, name: name ?? null });
 }
 
 /** The input Photos of a Pass, in Pass order. */

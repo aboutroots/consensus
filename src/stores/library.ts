@@ -29,8 +29,8 @@ export const useLibraryStore = defineStore("library", () => {
   }
 
   /** Creates a Pass over `photoIds`, or over all Original Negatives when omitted. */
-  async function createPass(collectionId: number, photoIds?: number[]): Promise<Pass> {
-    const pass = await passesApi.createPass(collectionId, photoIds);
+  async function createPass(collectionId: number, photoIds?: number[], name?: string): Promise<Pass> {
+    const pass = await passesApi.createPass(collectionId, photoIds, name);
     passes.value.push(pass);
     return pass;
   }

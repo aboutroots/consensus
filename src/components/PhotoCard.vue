@@ -11,6 +11,8 @@ defineProps<{
   status: DecisionState;
   /** Marks the card as the Photo currently shown elsewhere (e.g. in the viewer). */
   current?: boolean;
+  /** Part of the gallery's Selection; unrelated to any Decision. */
+  selected?: boolean;
   /** Other Participants' verdicts, drawn in the top-right corner. */
   markers?: VerdictMarker[];
 }>();
@@ -21,6 +23,7 @@ defineProps<{
     class="group relative aspect-[3/2] bg-surface-container rounded-lg overflow-hidden cursor-pointer transition-all"
     :class="{
       'outline-2 outline-offset-2 outline-on-surface': current,
+      'outline-2 outline-offset-2 outline-tertiary': selected,
       'ring-2 ring-primary-container/80 shadow-md': status === 'kept',
       'bg-surface-container-low opacity-40 hover:opacity-75': status === 'rejected',
       'border border-outline-delicate hover:border-primary-container/50 shadow-sm': status === 'undecided',
@@ -55,6 +58,8 @@ defineProps<{
         class="px-2 py-0.5 rounded-full bg-background/80 backdrop-blur-md text-[10px] text-on-surface-variant font-light"
       >{{ index }}</span>
     </div>
+
+    <div v-if="selected" class="absolute inset-0 bg-tertiary/15 pointer-events-none" />
 
     <div
       v-if="markers?.length"
