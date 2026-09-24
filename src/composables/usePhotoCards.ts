@@ -1,5 +1,6 @@
 import { computed, watch, type Ref } from "vue";
 import type { DecisionState } from "@/domain/decision";
+import type { GalleryView } from "@/router/views";
 import { useImagesStore } from "@/stores/images";
 import { useLibraryStore } from "@/stores/library";
 
@@ -14,25 +15,22 @@ export interface PhotoCardData {
   status: DecisionState;
 }
 
-/**
- * Cards for the Original Negatives of a Collection, loading the Photo list and requesting their
- * images as soon as the Collection is known.
- */
-export function usePhotoCards(collectionId: Ref<number>) {
+/** Cards for the Photos a view shows, loading the list and requesting images as soon as it is known. */
+export function usePhotoCards(view: Ref<GalleryView>) {
   const library = useLibraryStore();
   const images = useImagesStore();
 
   watch(
-    collectionId,
-    async (id) => {
-      await library.loadPhotos(id);
-      images.request((library.photosByCollection[id] ?? []).map((photo) => photo.id));
+    view,
+    async (current) => {
+      await library.loadPhotos(current);
+      images.request(library.photosOf(current).map((photo) => photo.id));
     },
-    { immediate: true },
+    { immediate: true, deep: true },
   );
 
   return computed<PhotoCardData[]>(() =>
-    (library.photosByCollection[collectionId.value] ?? []).map((photo, position) => ({
+    library.photosOf(view.value).map((photo, position) => ({
       id: photo.id,
       src: images.urls[photo.id]?.thumbnail,
       alt: photo.filename,

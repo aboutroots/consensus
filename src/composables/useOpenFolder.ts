@@ -1,6 +1,7 @@
 import { open } from "@tauri-apps/plugin-dialog";
 import { ref } from "vue";
 import { useRouter } from "vue-router";
+import { galleryLocation } from "@/router/views";
 import { useLibraryStore } from "@/stores/library";
 
 /** Picks a folder, turns it into a Collection, and shows its Original Negatives. */
@@ -15,7 +16,7 @@ export function useOpenFolder() {
     if (typeof folder !== "string") return;
     try {
       const collection = await library.createCollectionFromFolder(folder);
-      await router.push({ name: "negatives", params: { collectionId: collection.id } });
+      await router.push(galleryLocation({ kind: "negatives", collectionId: collection.id }));
     } catch (e) {
       error.value = String(e);
     }

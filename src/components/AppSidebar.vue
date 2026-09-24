@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, reactive } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import CollectionItem from "@/components/CollectionItem.vue";
+import SidebarPass from "@/components/SidebarPass.vue";
 import { useOpenFolder } from "@/composables/useOpenFolder";
+import { galleryLocation, viewFromRoute } from "@/router/views";
 import { useLibraryStore } from "@/stores/library";
 
 const library = useLibraryStore();
@@ -10,10 +12,25 @@ const route = useRoute();
 const router = useRouter();
 const { openFolder, error } = useOpenFolder();
 
-const activeCollectionId = computed(() => Number(route.params.collectionId) || null);
+const view = computed(() => viewFromRoute(route));
+const activeCollectionId = computed(() => (view.value ? library.collectionOf(view.value)?.id : undefined));
+const activePassId = computed(() => (view.value && view.value.kind !== "negatives" ? view.value.passId : undefined));
+
+/** Passes the user expanded or collapsed by hand; the active Pass is expanded unless collapsed here. */
+const toggled = reactive(new Map<number, boolean>());
+
+function isExpanded(passId: number) {
+  return toggled.get(passId) ?? passId === activePassId.value;
+}
 
 function showNegatives(collectionId: number) {
-  router.push({ name: "negatives", params: { collectionId } });
+  router.push(galleryLocation({ kind: "negatives", collectionId }));
+}
+
+async function addPass(collectionId: number) {
+  const pass = await library.createPass(collectionId);
+  const together = pass.participants.find((participant) => participant.isTogether);
+  if (together) router.push(galleryLocation({ kind: "participant", passId: pass.id, participantId: together.id }));
 }
 </script>
 
@@ -44,7 +61,7 @@ function showNegatives(collectionId: number) {
       >
         <div
           class="flex items-center justify-between py-1 px-2 rounded-md cursor-pointer transition-colors hover:bg-surface-container-low hover:text-on-surface"
-          :class="route.name === 'negatives' || route.name === 'negatives-preview' ? 'bg-surface-container-low text-on-surface' : 'text-on-surface-variant'"
+          :class="view?.kind === 'negatives' ? 'bg-surface-container-low text-on-surface' : 'text-on-surface-variant'"
           @click="showNegatives(collection.id)"
         >
           <div class="flex items-center gap-1.5 truncate">
@@ -53,8 +70,18 @@ function showNegatives(collectionId: number) {
           </div>
           <span class="text-[11px] text-outline font-light">{{ collection.photoCount.toLocaleString() }}</span>
         </div>
+        <div class="space-y-1.5">
+          <SidebarPass
+            v-for="pass in library.passesOf(collection.id)"
+            :key="pass.id"
+            :pass="pass"
+            :expanded="isExpanded(pass.id)"
+            @toggle="toggled.set(pass.id, !isExpanded(pass.id))"
+          />
+        </div>
         <button
           class="w-full flex items-center justify-center gap-1.5 py-1.5 px-2 bg-surface-container-lowest hover:bg-surface-container border border-dashed border-outline-delicate hover:border-primary-container/40 rounded-lg text-on-surface-variant hover:text-on-surface text-[11px] transition-colors"
+          @click="addPass(collection.id)"
         >
           <span class="material-symbols-outlined text-[13px] text-primary-container">add_circle</span>
           <span>+ Add Pass</span>

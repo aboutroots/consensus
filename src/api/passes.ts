@@ -1,0 +1,41 @@
+import { invoke } from "@tauri-apps/api/core";
+import type { Photo } from "@/api/collections";
+
+export interface Participant {
+  id: number;
+  passId: number;
+  name: string;
+  isTogether: boolean;
+}
+
+export interface Pass {
+  id: number;
+  collectionId: number;
+  name: string;
+  photoCount: number;
+  /** Persons in the order they were added, followed by Together. */
+  participants: Participant[];
+}
+
+export function listPasses(): Promise<Pass[]> {
+  return invoke("list_passes");
+}
+
+/** Creates a Pass over `photoIds` in order, or over all Original Negatives when omitted. */
+export function createPass(collectionId: number, photoIds?: number[]): Promise<Pass> {
+  return invoke("create_pass", { collectionId, photoIds: photoIds ?? null });
+}
+
+/** The input Photos of a Pass, in Pass order. */
+export function passPhotos(passId: number): Promise<Photo[]> {
+  return invoke("pass_photos", { passId });
+}
+
+export function addPerson(passId: number, name: string): Promise<Participant> {
+  return invoke("add_person", { passId, name });
+}
+
+/** Removes a Person and their Decisions in that Pass. */
+export function removePerson(participantId: number): Promise<void> {
+  return invoke("remove_person", { participantId });
+}

@@ -1,22 +1,24 @@
 <script setup lang="ts">
 import { ref, toRef } from "vue";
+import type { GalleryView } from "@/router/views";
+import { previewLocation } from "@/router/views";
 import { useRouter } from "vue-router";
 import GalleryControlStrip from "@/components/GalleryControlStrip.vue";
 import PhotoGrid from "@/components/PhotoGrid.vue";
 import { useDecisionStats } from "@/composables/useDecisionStats";
 import { usePhotoCards } from "@/composables/usePhotoCards";
 
-const props = defineProps<{ collectionId: number }>();
+const props = defineProps<{ view: GalleryView }>();
 
 const router = useRouter();
 const zoom = ref<"sm" | "md" | "lg">("md");
 const activeFilter = ref("All");
 
-const cards = usePhotoCards(toRef(props, "collectionId"));
+const cards = usePhotoCards(toRef(props, "view"));
 const stats = useDecisionStats(cards);
 
 function openPhoto(photoId: number) {
-  router.push({ name: "negatives-preview", params: { collectionId: props.collectionId, photoId } });
+  router.push(previewLocation(props.view, photoId));
 }
 
 function openFullPreview() {

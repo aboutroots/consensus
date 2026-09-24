@@ -4,19 +4,22 @@ import AppTopbar from "@/components/AppTopbar.vue";
 import BottomStatusBar from "@/components/BottomStatusBar.vue";
 import { computed, onMounted } from "vue";
 import { useRoute } from "vue-router";
+import { viewFromRoute } from "@/router/views";
 import { useLibraryStore } from "@/stores/library";
 
 const library = useLibraryStore();
 const route = useRoute();
 
-onMounted(() => library.loadCollections());
+onMounted(() => library.load());
 
 const breadcrumbs = computed(() => {
-  const collection = library.collectionById(Number(route.params.collectionId));
-  if (!collection) return [];
-  return route.name === "negatives" || route.name === "negatives-preview"
-    ? [collection.name, "Original Negatives"]
-    : [collection.name];
+  const view = viewFromRoute(route);
+  if (!view) return [];
+  const collection = library.collectionOf(view)?.name ?? "";
+  if (view.kind === "negatives") return [collection, "Original Negatives"];
+  const pass = library.passById(view.passId)?.name ?? "";
+  if (view.kind === "results") return [collection, pass, "Results"];
+  return [collection, pass, library.participantById(view.passId, view.participantId)?.name ?? ""];
 });
 </script>
 

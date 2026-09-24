@@ -1,43 +1,106 @@
 import { defineStore } from "pinia";
 import { ref } from "vue";
-import * as api from "@/api/collections";
+import * as collectionsApi from "@/api/collections";
+import * as passesApi from "@/api/passes";
 import type { Collection, Photo } from "@/api/collections";
+import type { Participant, Pass } from "@/api/passes";
+import type { GalleryView } from "@/router/views";
 
-/** The Collections on this machine and the Photos of each, mirrored from the database. */
+/** Collections, their Passes and Participants, and the Photos of each, mirrored from the database. */
 export const useLibraryStore = defineStore("library", () => {
   const collections = ref<Collection[]>([]);
+  const passes = ref<Pass[]>([]);
   const photosByCollection = ref<Record<number, Photo[]>>({});
+  const photosByPass = ref<Record<number, Photo[]>>({});
   const loaded = ref(false);
 
-  async function loadCollections() {
-    collections.value = await api.listCollections();
+  async function load() {
+    [collections.value, passes.value] = await Promise.all([
+      collectionsApi.listCollections(),
+      passesApi.listPasses(),
+    ]);
     loaded.value = true;
   }
 
   async function createCollectionFromFolder(folder: string): Promise<Collection> {
-    const collection = await api.createCollectionFromFolder(folder);
+    const collection = await collectionsApi.createCollectionFromFolder(folder);
     collections.value.push(collection);
     return collection;
   }
 
-  /** Loads a Collection's Original Negatives once; later calls reuse the cached list. */
-  async function loadPhotos(collectionId: number) {
-    if (!photosByCollection.value[collectionId]) {
-      photosByCollection.value[collectionId] = await api.collectionPhotos(collectionId);
+  /** Creates a Pass over `photoIds`, or over all Original Negatives when omitted. */
+  async function createPass(collectionId: number, photoIds?: number[]): Promise<Pass> {
+    const pass = await passesApi.createPass(collectionId, photoIds);
+    passes.value.push(pass);
+    return pass;
+  }
+
+  async function addPerson(passId: number, name: string): Promise<Participant> {
+    const person = await passesApi.addPerson(passId, name);
+    const pass = passById(passId);
+    if (pass) pass.participants.splice(pass.participants.length - 1, 0, person);
+    return person;
+  }
+
+  async function removePerson(participant: Participant) {
+    await passesApi.removePerson(participant.id);
+    const pass = passById(participant.passId);
+    if (pass) pass.participants = pass.participants.filter((p) => p.id !== participant.id);
+  }
+
+  /** Loads the Photos a view shows once; later calls reuse the cached list. */
+  async function loadPhotos(view: GalleryView) {
+    if (view.kind === "negatives") {
+      photosByCollection.value[view.collectionId] ??= await collectionsApi.collectionPhotos(view.collectionId);
+    } else {
+      photosByPass.value[view.passId] ??= await passesApi.passPhotos(view.passId);
     }
+  }
+
+  /** The Photos a view shows, in order, or an empty list until loaded. */
+  function photosOf(view: GalleryView): Photo[] {
+    return view.kind === "negatives"
+      ? (photosByCollection.value[view.collectionId] ?? [])
+      : (photosByPass.value[view.passId] ?? []);
   }
 
   function collectionById(id: number): Collection | undefined {
     return collections.value.find((collection) => collection.id === id);
   }
 
+  function passById(id: number): Pass | undefined {
+    return passes.value.find((pass) => pass.id === id);
+  }
+
+  function passesOf(collectionId: number): Pass[] {
+    return passes.value.filter((pass) => pass.collectionId === collectionId);
+  }
+
+  function participantById(passId: number, participantId: number): Participant | undefined {
+    return passById(passId)?.participants.find((participant) => participant.id === participantId);
+  }
+
+  /** The Collection a view belongs to. */
+  function collectionOf(view: GalleryView): Collection | undefined {
+    const id = view.kind === "negatives" ? view.collectionId : passById(view.passId)?.collectionId;
+    return id === undefined ? undefined : collectionById(id);
+  }
+
   return {
     collections,
-    photosByCollection,
+    passes,
     loaded,
-    loadCollections,
+    load,
     createCollectionFromFolder,
+    createPass,
+    addPerson,
+    removePerson,
     loadPhotos,
+    photosOf,
     collectionById,
+    passById,
+    passesOf,
+    participantById,
+    collectionOf,
   };
 });

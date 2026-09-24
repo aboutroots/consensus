@@ -2,6 +2,7 @@
 import { watchEffect } from "vue";
 import { useRouter } from "vue-router";
 import { useOpenFolder } from "@/composables/useOpenFolder";
+import { galleryLocation } from "@/router/views";
 import { useLibraryStore } from "@/stores/library";
 
 const library = useLibraryStore();
@@ -10,7 +11,7 @@ const { openFolder, error } = useOpenFolder();
 
 watchEffect(() => {
   const first = library.collections[0];
-  if (first) router.replace({ name: "negatives", params: { collectionId: first.id } });
+  if (first) router.replace(galleryLocation({ kind: "negatives", collectionId: first.id }));
 });
 </script>
 

@@ -8,6 +8,8 @@ withDefaults(
   }>(),
   { statusTone: "draft", expanded: false },
 );
+
+defineEmits<{ toggle: [] }>();
 </script>
 
 <template>
@@ -15,7 +17,7 @@ withDefaults(
     v-if="expanded"
     class="rounded-lg bg-surface-container-low border border-surface-container-high p-1.5 shadow-sm space-y-1"
   >
-    <div class="flex items-center justify-between text-on-surface px-1 py-0.5 cursor-pointer">
+    <div class="flex items-center justify-between text-on-surface px-1 py-0.5 cursor-pointer" @click="$emit('toggle')">
       <div class="flex items-center gap-1.5 truncate">
         <span class="material-symbols-outlined text-[13px] text-primary-container">expand_more</span>
         <span class="material-symbols-outlined text-[14px] text-primary-container">tune</span>
@@ -32,6 +34,7 @@ withDefaults(
   <div
     v-else
     class="rounded-lg border border-panel-border p-1.5 hover:bg-surface-container-low cursor-pointer transition-colors"
+    @click="$emit('toggle')"
   >
     <div class="flex items-center justify-between text-on-surface-variant">
       <div class="flex items-center gap-1.5 truncate">

@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, toRef, watch } from "vue";
 import { useRouter } from "vue-router";
+import type { GalleryView } from "@/router/views";
+import { galleryLocation, previewLocation } from "@/router/views";
 import GalleryControlStrip from "@/components/GalleryControlStrip.vue";
 import PhotoViewer from "@/components/PhotoViewer.vue";
 import { useDecisionStats } from "@/composables/useDecisionStats";
 import { usePhotoCards } from "@/composables/usePhotoCards";
 import { useImagesStore } from "@/stores/images";
 
-const props = defineProps<{ collectionId: number; photoId: number }>();
+const props = defineProps<{ view: GalleryView; photoId: number }>();
 
 /** How many cards the filmstrip shows around the current Photo. */
 const FILMSTRIP_SIZE = 9;
@@ -16,7 +18,7 @@ const router = useRouter();
 const images = useImagesStore();
 const zoom = ref<"sm" | "md" | "lg">("md");
 
-const cards = usePhotoCards(toRef(props, "collectionId"));
+const cards = usePhotoCards(toRef(props, "view"));
 const stats = useDecisionStats(cards);
 
 const currentIndex = computed(() => cards.value.findIndex((card) => card.id === props.photoId));
@@ -37,7 +39,7 @@ const hints = [
 ];
 
 function show(photoId: number) {
-  router.replace({ name: "negatives-preview", params: { collectionId: props.collectionId, photoId } });
+  router.replace(previewLocation(props.view, photoId));
 }
 
 function step(offset: number) {
@@ -46,10 +48,11 @@ function step(offset: number) {
 }
 
 function backToGallery() {
-  router.push({ name: "negatives", params: { collectionId: props.collectionId } });
+  router.push(galleryLocation(props.view));
 }
 
 function onKeydown(event: KeyboardEvent) {
+  if (event.target instanceof HTMLInputElement) return;
   if (event.key === "ArrowLeft") step(-1);
   else if (event.key === "ArrowRight") step(1);
   else if (event.key === "Escape") backToGallery();
