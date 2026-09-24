@@ -1,12 +1,14 @@
 mod collections;
 mod db;
 mod decisions;
+mod exports;
 mod images;
 mod passes;
 
 use collections::{Collection, Photo};
 use db::Db;
 use decisions::{Decision, Verdict};
+use exports::{Format, OnConflict, Outcome};
 use images::{PhotoImages, PhotoMetadata};
 use passes::{Participant, Pass};
 use std::path::{Path, PathBuf};
@@ -129,6 +131,23 @@ async fn photo_metadata(db: State<'_, Db>, photo_id: i64) -> CommandResult<Photo
         .map_err(|e| e.to_string())?
 }
 
+/// Exports one Photo into `folder`; with `on_conflict` "ask", a name clash is reported, not resolved.
+#[tauri::command]
+async fn export_photo(
+    db: State<'_, Db>,
+    cache: State<'_, ImageCache>,
+    photo_id: i64,
+    folder: String,
+    format: Format,
+    on_conflict: OnConflict,
+) -> CommandResult<Outcome> {
+    let raw_path = photo_path(&db, photo_id)?;
+    let _permit = cache.decoding.acquire().await.map_err(|e| e.to_string())?;
+    tauri::async_runtime::spawn_blocking(move || exports::export(&raw_path, Path::new(&folder), format, on_conflict))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -158,7 +177,8 @@ pub fn run() {
             add_person,
             remove_person,
             pass_decisions,
-            set_decision
+            set_decision,
+            export_photo
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
