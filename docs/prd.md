@@ -29,7 +29,7 @@ The app is a fast browse-and-decide tool, not a Lightroom replacement. It does n
 ```
 Collection                      e.g. "Finland 2026"          (unlimited)
 ├── Original Negatives          all source photos, e.g. 1,000
-└── Selection Pass              e.g. "Pass 1 — First Cull"   (unlimited per collection)
+└── Pass                        e.g. "Pass 1 — First Cull"   (unlimited per collection)
     ├── Person                  one per participant           (unlimited per pass, removable)
     ├── Together                joint, non-blind participant
     └── Results                 comparison / reveal mode
@@ -37,7 +37,7 @@ Collection                      e.g. "Finland 2026"          (unlimited)
 
 - **Collection**: a named set of references to photos on disk. It never copies files.
 - **Original Negatives**: the full set of source photos of a collection. Every collection has exactly one.
-- **Selection Pass**: one round of narrowing. A collection has any number of passes. A pass contains a hand-picked subset of the collection's photos (see §4, step 7).
+- **Pass**: one round of narrowing. Every pass belongs to exactly one collection. A collection has any number of passes. A pass contains a hand-picked subset of that collection's photos (see §4, step 7).
 - **Participant (Person)**: a name string (e.g. "Micha", "Edytka", "Leon"). It exists only within a pass. The app must not assume two participants.
 - **Together**: a built-in participant of every pass that represents the group deciding jointly. It records decisions exactly like a person, but is not blind.
 - **Mode**: how the pass is being viewed right now: a specific person (blind), Together, or Results.
@@ -50,18 +50,47 @@ The decision has three states:
 
 | State | UI label | Meaning |
 |---|---|---|
-| chosen | Chosen / Keep | Participant wants the photo |
-| passed | Passed / Reject | Participant does not want the photo |
-| undecided | Undecided | No decision yet (default). A decision can be cleared back to this state. |
+| kept | Kept (action: Keep) | Participant wants the photo |
+| rejected | Rejected (action: Reject) | Participant does not want the photo |
+| undecided | Undecided | Not decided yet (default). Clearing a decision returns the photo to this state. |
 
-There is **no "maybe"** and **no rating** in scope. The UI must not depend on them, but the model should not make them impossible to add later.
+There is **no "maybe"** and **no rating**. Use the names in `CONTEXT.md`. Never use "chosen", "passed" or "selected" for decisions: "passed" clashes with **Pass**, and "selected" clashes with multi-select.
 
 Decisions are durable. Creating a new pass from earlier results never alters the earlier decisions.
+
+### 3.3 Storage
+
+All app data lives in the per-user app data directory (`~/.local/share/consensus` on Linux, `%APPDATA%\consensus` on Windows):
+- one SQLite database holding the tables below
+- a thumbnail cache folder
+
+The app writes nothing into photo folders.
+
+```sql
+photos            (id, path UNIQUE, filename, width, height, date_taken, created_at)
+collections       (id, name, created_at)
+collection_photos (collection_id → collections, photo_id → photos, position,
+                   PRIMARY KEY (collection_id, photo_id))
+passes            (id, collection_id → collections, name, created_at)
+pass_photos       (pass_id → passes ON DELETE CASCADE, photo_id → photos, position,
+                   PRIMARY KEY (pass_id, photo_id))
+pass_participants (id, pass_id → passes ON DELETE CASCADE, name,
+                   UNIQUE (pass_id, name))
+decisions         (pass_id → passes, participant_id → pass_participants ON DELETE CASCADE,
+                   photo_id → photos, decision CHECK (decision IN ('kept', 'rejected')),
+                   UNIQUE (pass_id, participant_id, photo_id))
+```
+
+Invariants:
+- **Pass input**: every photo in `pass_photos` is also in `collection_photos` for the pass's collection.
+- **Together**: every pass has exactly one participant named `Together`, created with the pass. "Together" is a reserved name, so a person cannot be given it.
+- **Undecided has no row**: an undecided photo simply has no `decisions` row, and clearing a decision deletes the row.
+- **Removing a participant** deletes that participant's row and, through the cascade, their decisions in that one pass. Nothing outside that pass is affected, including a participant with the same name in another pass or collection.
 
 ## 4. Workflow
 
 1. **Open photos.** The user picks a folder of RAW files and creates a collection. Its Original Negatives list every photo in the folder.
-2. **Create a pass.** "+ Add Selection Pass" under the collection.
+2. **Create a pass.** "+ Add Pass" under the collection.
 3. **Add participants.** "+ Add Person" inside the pass. People can be removed.
 4. **Independent (blind) review.** Each person opens their own node and decides on every photo. See §5.1.
 5. **Together.** The participants sit together and decide jointly. See §5.2.
@@ -75,8 +104,8 @@ Decisions are durable. Creating a new pass from earlier results never alters the
 
 - The active person sees **only their own** decisions.
 - **Nothing** may reveal other participants' decisions, directly or indirectly. That rules out:
-  - their chosen/passed counts
-  - overlap counts or "N people chose this"
+  - their kept/rejected counts
+  - overlap counts or "N people kept this"
   - their colours or markers on photos
   - any visual difference caused by someone else's decision
 - Participant colours are hidden entirely in this mode.
@@ -85,7 +114,7 @@ Decisions are durable. Creating a new pass from earlier results never alters the
 
 ### 5.2 Together (joint review)
 
-- Together behaves like one more participant: it has its own chosen / passed / undecided decision per photo.
+- Together behaves like one more participant: it has its own kept / rejected / undecided decision per photo.
 - Unlike a person, it is not blind. Together can see every participant's decisions.
 - The target speed is two people going through ~170 photos without fighting the interface.
 
@@ -100,9 +129,9 @@ Decisions are durable. Creating a new pass from earlier results never alters the
   IMG_003            ✓
   ```
 
-- Candidate views: everyone chose it, chosen by me, chosen by someone else, only <person>, disagreements, all.
+- Candidate views: everyone kept it, kept by me, kept by someone else, only <person>, disagreements, all.
 - Participant colours are allowed here.
-- The filters here make it quick to hand-pick the input of the next pass. For example: filter to "chosen by anyone", select all, then **Create new pass**.
+- The filters here make it quick to hand-pick the input of the next pass. For example: filter to "kept by anyone", select all, then **Create new pass**.
 
 ## 6. Screens
 
@@ -111,7 +140,7 @@ Decisions are durable. Creating a new pass from earlier results never alters the
 - **Top bar**: app name on the left, then the breadcrumb `Collection / Pass / Mode`, then key bindings on the right. Nothing else.
 - **Sidebar**: the collection → pass → person/Together/Results tree from §3.1, with these buttons:
   - "+ Add Person" in each pass
-  - "+ Add Selection Pass" in each collection
+  - "+ Add Pass" in each collection
   - "+ New Collection" at the bottom
 - **Bottom status bar**.
 
@@ -119,13 +148,13 @@ Decisions are durable. Creating a new pass from earlier results never alters the
 
 From top to bottom:
 
-1. **Stats line**: "N of M photos reviewed", then chosen / passed / undecided counts.
-2. **Progress bar**: segmented by chosen / passed / undecided / remaining.
-3. **Filter tabs**: All, Chosen, Passed, Undecided, each with a count. There is also a thumbnail size toggle (sm / md / lg) and a "Full Preview" action.
+1. **Stats line**: "N of M photos reviewed", then kept / rejected / undecided counts.
+2. **Progress bar**: segmented by kept / rejected / undecided / remaining.
+3. **Filter tabs**: All, Kept, Rejected, Undecided, each with a count. There is also a thumbnail size toggle (sm / md / lg) and a "Full Preview" action.
 4. **Photo grid**: dense and fast-scrolling. Each card shows only the thumbnail, the filename and the index, in one of three styles:
-   - chosen: green checkmark and green border
+   - kept: green checkmark and green border
    - undecided: plain card
-   - passed: "×" label and dimmed image
+   - rejected: "×" label and dimmed image
 
    The cards carry no EXIF data.
 
@@ -133,7 +162,7 @@ From top to bottom:
 - **Create new pass**: a new pass in the same collection containing the selected photos
 - **Export…**: see §6.4
 
-Multi-select here is separate from decisions: selecting a photo does not choose it.
+Multi-select here is separate from decisions: selecting a photo does not keep it.
 
 ### 6.3 Preview (single-photo review)
 
@@ -165,7 +194,7 @@ Throughput is the main goal. The loop is: browse → decide → next → decide 
 |---|---|
 | Keep / choose | `1` |
 | Reject / pass | `2` |
-| Clear decision | _not decided yet_ |
+| Clear decision | `0` |
 | Previous / next photo | `←` / `→` |
 
 - Every action has a keyboard shortcut. Mouse use is optional.
@@ -210,11 +239,6 @@ The Gallery and Preview screens are built from the final design iteration as **s
 Known gaps between the code and this document:
 
 - The sidebar shows every person's count (e.g. "84 / 100") while a person's node is active. That breaks blind mode (§5.1).
-- The code calls the chosen state `"kept"` on photos but "Chosen" in the stats and filters. §3.2 should become the single vocabulary.
+- The UI labels still say "Chosen", "Passed" and "Selection Pass", and component titles say "Asset". They should use the `CONTEXT.md` terms.
 - The filmstrip has no active-photo highlight or click-to-select (dropped in `925337f`).
 - The window config uses macOS-only options (`trafficLightPosition`) although the target platforms are Linux and Windows.
-
-## Open questions
-
-1. **App data location**: where are the decisions and the thumbnail cache stored? Per collection next to the photos, or in the app data directory?
-2. **Clear shortcut**: which key clears a decision?

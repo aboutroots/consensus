@@ -31,7 +31,7 @@ A Participant who is one human deciding alone, under Blind Mode.
 _Avoid_: User
 
 **Together**:
-The Participant of every Pass that stands for all the Persons deciding jointly. It can see every other Participant's Decisions.
+The Participant of every Pass that stands for all the Persons deciding jointly. It can see every other Participant's Decisions. "Together" is reserved and cannot be a Person's name.
 _Avoid_: Joint, group, consensus participant
 
 ## Decisions
@@ -49,7 +49,7 @@ The Decision that the Participant does not want the Photo. The action is **Rejec
 _Avoid_: Passed, discarded, no
 
 **Undecided**:
-The state of a Photo that has no Decision from a given Participant. **Clearing** a Decision returns the Photo to Undecided.
+The state of a Photo that a given Participant has not decided on yet. **Clearing** a Decision returns the Photo to Undecided.
 _Avoid_: Unreviewed, maybe, pending
 
 **Reviewed**:
