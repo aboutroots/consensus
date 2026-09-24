@@ -1,10 +1,19 @@
 mod collections;
 mod db;
+mod images;
 
 use collections::{Collection, Photo};
 use db::Db;
-use std::path::Path;
+use images::{PhotoImages, PhotoMetadata};
+use std::path::{Path, PathBuf};
 use tauri::{Manager, State};
+use tokio::sync::Semaphore;
+
+/// The folder holding generated JPEGs, and a limit on how many RAW files are decoded at once.
+struct ImageCache {
+    dir: PathBuf,
+    decoding: Semaphore,
+}
 
 type CommandResult<T> = Result<T, String>;
 
@@ -36,6 +45,34 @@ fn collection_photos(db: State<Db>, collection_id: i64) -> CommandResult<Vec<Pho
     collections::photos(&conn, collection_id).map_err(|e| e.to_string())
 }
 
+fn photo_path(db: &Db, photo_id: i64) -> CommandResult<PathBuf> {
+    let conn = db.0.lock().unwrap();
+    collections::photo_path(&conn, photo_id).map_err(|e| e.to_string())
+}
+
+/// Returns the cached thumbnail and preview JPEGs of a Photo, generating them on first request.
+#[tauri::command]
+async fn photo_images(
+    db: State<'_, Db>,
+    cache: State<'_, ImageCache>,
+    photo_id: i64,
+) -> CommandResult<PhotoImages> {
+    let raw_path = photo_path(&db, photo_id)?;
+    let _permit = cache.decoding.acquire().await.map_err(|e| e.to_string())?;
+    let dir = cache.dir.clone();
+    tauri::async_runtime::spawn_blocking(move || images::ensure(&dir, photo_id, &raw_path))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn photo_metadata(db: State<'_, Db>, photo_id: i64) -> CommandResult<PhotoMetadata> {
+    let raw_path = photo_path(&db, photo_id)?;
+    tauri::async_runtime::spawn_blocking(move || images::metadata(&raw_path))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -46,12 +83,19 @@ pub fn run() {
             std::fs::create_dir_all(&data_dir)?;
             let conn = db::open(&data_dir.join("consensus.sqlite"))?;
             app.manage(Db(std::sync::Mutex::new(conn)));
+            let parallel_decodes = std::thread::available_parallelism().map_or(4, |n| n.get());
+            app.manage(ImageCache {
+                dir: app.path().app_cache_dir()?,
+                decoding: Semaphore::new(parallel_decodes),
+            });
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
             list_collections,
             create_collection_from_folder,
-            collection_photos
+            collection_photos,
+            photo_images,
+            photo_metadata
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

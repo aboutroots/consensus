@@ -103,6 +103,13 @@ pub fn photos(conn: &Connection, collection_id: i64) -> rusqlite::Result<Vec<Pho
     rows.collect()
 }
 
+/// Where on disk the RAW file of a Photo lives.
+pub fn photo_path(conn: &Connection, photo_id: i64) -> rusqlite::Result<PathBuf> {
+    conn.query_row("SELECT path FROM photos WHERE id = ?1", params![photo_id], |row| {
+        row.get::<_, String>(0).map(PathBuf::from)
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
