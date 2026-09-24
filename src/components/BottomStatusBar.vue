@@ -1,13 +1,24 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import ShortcutHint from "@/components/ShortcutHint.vue";
+import { useExportsStore } from "@/stores/exports";
 import { useImagesStore } from "@/stores/images";
 
 const images = useImagesStore();
+const exports = useExportsStore();
+
+const busy = computed(() => Boolean(images.progress || (exports.run && !exports.run.finished)));
 
 const status = computed(() => {
+  const run = exports.run;
+  if (run && !run.finished) return `Exporting ${run.done} / ${run.total}`;
   const progress = images.progress;
-  return progress ? `Preparing previews ${progress.done} / ${progress.total}` : "Ready";
+  if (progress) return `Preparing previews ${progress.done} / ${progress.total}`;
+  if (run) {
+    const failed = run.failed.length ? `, ${run.failed.length} failed: ${run.failed[0]}` : "";
+    return `Exported ${run.written} to ${run.folder}${run.skipped ? `, skipped ${run.skipped}` : ""}${failed}`;
+  }
+  return "Ready";
 });
 </script>
 
@@ -17,7 +28,7 @@ const status = computed(() => {
   >
     <div class="flex items-center gap-space-md min-w-0 text-[11px] text-on-surface-variant font-light">
       <div class="flex items-center gap-1.5">
-        <span class="w-2 h-2 rounded-full" :class="images.progress ? 'bg-tertiary animate-pulse' : 'bg-primary-container/80'" />
+        <span class="w-2 h-2 rounded-full" :class="busy ? 'bg-tertiary animate-pulse' : 'bg-primary-container/80'" />
         <span>{{ status }}</span>
       </div>
     </div>

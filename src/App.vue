@@ -2,6 +2,7 @@
 import AppSidebar from "@/components/AppSidebar.vue";
 import AppTopbar from "@/components/AppTopbar.vue";
 import BottomStatusBar from "@/components/BottomStatusBar.vue";
+import ConflictDialog from "@/components/ConflictDialog.vue";
 import { computed, onMounted, watch } from "vue";
 import { useRoute } from "vue-router";
 import { sameView, viewFromRoute } from "@/router/views";
@@ -45,4 +46,5 @@ const breadcrumbs = computed(() => {
     </main>
   </div>
   <BottomStatusBar />
+  <ConflictDialog />
 </template>

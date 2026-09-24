@@ -9,6 +9,9 @@ import { useSelection } from "@/composables/useSelection";
 import { useViewSummary } from "@/composables/useViewSummary";
 import type { GalleryView } from "@/router/views";
 import { galleryLocation, previewLocation } from "@/router/views";
+import { open as pickFolder } from "@tauri-apps/plugin-dialog";
+import type { ExportFormat } from "@/api/exports";
+import { useExportsStore } from "@/stores/exports";
 import { useLibraryStore } from "@/stores/library";
 import { useUiStore } from "@/stores/ui";
 
@@ -17,6 +20,7 @@ const props = defineProps<{ view: GalleryView }>();
 const router = useRouter();
 const library = useLibraryStore();
 const ui = useUiStore();
+const exports = useExportsStore();
 
 const cards = usePhotoCards(toRef(props, "view"));
 const summary = useViewSummary(toRef(props, "view"), cards);
@@ -87,6 +91,14 @@ async function createPassFromSelection() {
   }
 }
 
+/** Asks for a destination folder and exports the selected Photos there, in gallery order. */
+async function exportSelection(format: ExportFormat) {
+  const photoIds = selection.ids();
+  closeMenu();
+  const folder = await pickFolder({ directory: true, title: "Export to folder" });
+  if (typeof folder === "string") await exports.start(photoIds, folder, format);
+}
+
 function onKeydown(event: KeyboardEvent) {
   if (event.target instanceof HTMLInputElement || menu.value) return;
   if (event.key === "a" && (event.ctrlKey || event.metaKey)) {
@@ -142,14 +154,17 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
         />
         <p v-if="menuError" class="text-[10px] text-secondary">{{ menuError }}</p>
       </form>
-      <button
-        v-else
-        class="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-surface-hover text-left"
-        @click="startNaming"
-      >
-        <span class="material-symbols-outlined text-[15px] text-primary-container">add_circle</span>
-        Create new pass… ({{ selection.selected.value.size }})
-      </button>
+      <template v-else>
+        <button class="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-surface-hover text-left" @click="startNaming">
+          <span class="material-symbols-outlined text-[15px] text-primary-container">add_circle</span>
+          Create new pass… ({{ selection.selected.value.size }})
+        </button>
+        <div class="h-[1px] bg-divider my-1" />
+        <button class="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-surface-hover text-left" @click="exportSelection('raw')">
+          <span class="material-symbols-outlined text-[15px] text-tertiary">file_copy</span>
+          Export RAW files…
+        </button>
+      </template>
     </ContextMenu>
   </div>
 </template>
