@@ -1,8 +1,8 @@
 [package]
 name = "consensus"
 version = "0.1.0"
-description = "A Tauri App"
-authors = ["you"]
+description = "Narrow a folder of RAW photos down together, blind first, then jointly"
+authors = ["aboutroots"]
 edition = "2021"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html

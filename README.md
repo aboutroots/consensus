@@ -1,7 +1,40 @@
-# Tauri + Vue + TypeScript
+# Consensus
 
-This template should help get you started developing with Vue 3 and TypeScript in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+A local desktop app (Linux, Windows) for narrowing a large folder of RAW photos down to a small
+final set with other people: everyone picks independently and blind, then you compare, decide
+together, and repeat on the shortlist. Photos never leave the disk and are never modified.
 
-## Recommended IDE Setup
+The domain vocabulary is in [`CONTEXT.md`](CONTEXT.md); the product spec is in
+[`docs/prd.md`](docs/prd.md).
 
-- [VS Code](https://code.visualstudio.com/) + [Vue - Official](https://marketplace.visualstudio.com/items?itemName=Vue.volar) + [Tauri](https://marketplace.visualstudio.com/items?itemName=tauri-apps.tauri-vscode) + [rust-analyzer](https://marketplace.visualstudio.com/items?itemName=rust-lang.rust-analyzer)
+## Using it
+
+1. **+ New Collection** and pick a folder. Every RAW file directly inside it (RAF, CR3, CR2, NEF,
+   ARW, ORF, RW2, DNG) becomes a Photo of the Collection's *Original Negatives*.
+2. **+ Add Pass**, then **+ Add Person** for everyone taking part. Every Pass also has *Together*.
+3. Each Person opens their own name and decides, seeing only their own choices:
+   double-click a photo, then `1` Keep, `2` Reject, `0` Clear, `←`/`→` step, `Esc` back to the grid.
+4. **Results** compares everyone: *Everyone kept*, *Kept by anyone*, *Disagreements*, *Only …*.
+   **Together** decides jointly while seeing each Person's marks.
+5. Select photos (click, Ctrl/Shift+click, Ctrl+A), right-click, and **Create new pass…** to keep
+   narrowing, or **Export** them as RAW copies or JPGs of at most 5 MB.
+
+## Development
+
+Requires Rust, Node.js and pnpm, plus the [Tauri prerequisites](https://tauri.app/start/prerequisites/)
+for your platform.
+
+```bash
+pnpm install
+pnpm tauri dev                                  # run the app
+pnpm test                                       # frontend unit tests (vitest)
+cargo test --manifest-path src-tauri/Cargo.toml # backend tests
+pnpm exec vue-tsc --noEmit                      # type check
+pnpm tauri build                                # installable bundle
+```
+
+Some backend tests decode a real RAW file from a git-ignored `demo_photos/` folder and are skipped
+when it is empty.
+
+Data lives in the per-user app data directory (`consensus.sqlite`) and generated thumbnails and
+previews in the app cache directory, under the identifier `space.kraftartz.consensus`.

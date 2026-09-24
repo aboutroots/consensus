@@ -12,15 +12,11 @@
   "app": {
     "windows": [
       {
-        "title": "consensus",
+        "title": "Consensus",
         "width": 1600,
         "height": 900,
-        "titleBarStyle": "Overlay",
-        "hiddenTitle": true,
-        "trafficLightPosition": {
-          "x": 18,
-          "y": 18
-        }
+        "minWidth": 1100,
+        "minHeight": 700
       }
     ],
     "security": {

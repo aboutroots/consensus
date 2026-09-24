@@ -52,18 +52,23 @@ bd close <id>         # Complete work
 
 ## Build & Test
 
-_Add your build and test commands here_
-
 ```bash
-# Example:
-# npm install
-# npm test
+pnpm tauri dev                                  # run the app
+pnpm test                                       # frontend unit tests (vitest)
+cargo test --manifest-path src-tauri/Cargo.toml # backend tests
+pnpm exec vue-tsc --noEmit                      # type check
 ```
 
 ## Architecture Overview
 
-_Add a brief overview of your project architecture_
+- `src-tauri/`: Rust owns the SQLite database (schema in `db.rs`, versioned by `user_version`),
+  RAW decoding and caching (`images.rs`, via `rawler`) and exports. Tauri commands in `lib.rs`
+  are thin, one per user action.
+- `src/stores/`: Pinia mirrors the database and derives everything else. `decisions.verdictsIn` is
+  the only gate on who may see whose Decisions (Blind Mode).
+- `src/router/views.ts`: a `GalleryView` (Original Negatives, a Participant, or Results) is encoded
+  in the route; the Gallery and Preview pages serve every view.
 
 ## Conventions & Patterns
 
-_Add your project-specific conventions here_
+- Use the vocabulary in `CONTEXT.md` (Kept/Rejected/Undecided, Pass, Participant, Together).
