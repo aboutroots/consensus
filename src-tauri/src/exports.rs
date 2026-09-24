@@ -8,7 +8,12 @@ use std::path::{Path, PathBuf};
 pub enum Format {
     /// A byte-for-byte copy of the RAW file.
     Raw,
+    /// A JPEG developed from the RAW file, at most `JPEG_MAX_BYTES` large.
+    Jpg,
 }
+
+/// Size limit of an exported JPEG.
+pub const JPEG_MAX_BYTES: usize = 5_000_000;
 
 /// What to do when the destination already has a file with the exported name.
 #[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
@@ -33,7 +38,10 @@ pub enum Outcome {
 /// Exports one RAW file into `dest_dir` in `format`, resolving a name clash per `on_conflict`.
 pub fn export(raw_path: &Path, dest_dir: &Path, format: Format, on_conflict: OnConflict) -> Result<Outcome, String> {
     let name = raw_path.file_name().ok_or("The photo has no file name")?;
-    let target = dest_dir.join(name);
+    let target = match format {
+        Format::Raw => dest_dir.join(name),
+        Format::Jpg => dest_dir.join(name).with_extension("jpg"),
+    };
     let target = if target.exists() {
         match on_conflict {
             OnConflict::Ask => return Ok(Outcome::Conflict { path: target }),
@@ -44,9 +52,11 @@ pub fn export(raw_path: &Path, dest_dir: &Path, format: Format, on_conflict: OnC
     } else {
         target
     };
-    match format {
-        Format::Raw => std::fs::copy(raw_path, &target).map_err(|e| format!("{}: {e}", target.display()))?,
+    let written = match format {
+        Format::Raw => std::fs::copy(raw_path, &target).map(|_| ()),
+        Format::Jpg => std::fs::write(&target, crate::images::export_jpeg(raw_path, JPEG_MAX_BYTES)?),
     };
+    written.map_err(|e| format!("{}: {e}", target.display()))?;
     Ok(Outcome::Written { path: target })
 }
 

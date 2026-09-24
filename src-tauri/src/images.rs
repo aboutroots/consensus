@@ -70,6 +70,49 @@ fn oriented_preview(raw_path: &Path) -> Result<DynamicImage, String> {
     Ok(apply_orientation(preview, orientation))
 }
 
+/// Qualities tried, best first, when fitting a full-resolution JPEG into a size limit.
+const EXPORT_QUALITIES: [u8; 5] = [95, 92, 90, 85, 80];
+/// Quality used once only shrinking the picture can meet the size limit.
+const EXPORT_FALLBACK_QUALITY: u8 = 85;
+
+/// Develops the full RAW image, upright, and encodes it as the best JPEG no larger than `max_bytes`:
+/// full resolution at the highest quality that fits, else progressively smaller at a fixed quality.
+pub fn export_jpeg(raw_path: &Path, max_bytes: usize) -> Result<Vec<u8>, String> {
+    let params = RawDecodeParams::default();
+    let developed = rawler::analyze::extract_full_pixels(raw_path, &params)
+        .map_err(|e| format!("{}: {e}", raw_path.display()))?;
+    let orientation = RawSource::new(raw_path)
+        .ok()
+        .and_then(|source| rawler::get_decoder(&source).ok()?.raw_metadata(&source, &params).ok())
+        .and_then(|metadata| metadata.exif.orientation);
+    fit_jpeg(&apply_orientation(developed, orientation), max_bytes)
+}
+
+fn fit_jpeg(image: &DynamicImage, max_bytes: usize) -> Result<Vec<u8>, String> {
+    let rgb = image.to_rgb8();
+    for quality in EXPORT_QUALITIES {
+        let encoded = encode_jpeg(&rgb, quality)?;
+        if encoded.len() <= max_bytes {
+            return Ok(encoded);
+        }
+    }
+    let mut scale = 0.85;
+    loop {
+        let (width, height) = ((image.width() as f64 * scale) as u32, (image.height() as f64 * scale) as u32);
+        let encoded = encode_jpeg(&image.resize(width, height, image::imageops::FilterType::Lanczos3).to_rgb8(), EXPORT_FALLBACK_QUALITY)?;
+        if encoded.len() <= max_bytes || width < 64 {
+            return Ok(encoded);
+        }
+        scale *= 0.85;
+    }
+}
+
+fn encode_jpeg(rgb: &image::RgbImage, quality: u8) -> Result<Vec<u8>, String> {
+    let mut encoded = Vec::new();
+    JpegEncoder::new_with_quality(&mut encoded, quality).encode_image(rgb).map_err(|e| e.to_string())?;
+    Ok(encoded)
+}
+
 /// Rotates or flips `image` so that an EXIF-oriented picture displays upright.
 fn apply_orientation(image: DynamicImage, orientation: Option<u16>) -> DynamicImage {
     match orientation {
@@ -154,6 +197,18 @@ mod tests {
     }
 
     #[test]
+    fn a_picture_too_big_for_the_limit_is_shrunk_until_it_fits() {
+        let noise = image::RgbImage::from_fn(800, 600, |x, y| image::Rgb([(x * 7 + y * 13) as u8, (x * y) as u8, (x ^ y) as u8]));
+        let noisy = DynamicImage::ImageRgb8(noise);
+        let full_quality = encode_jpeg(&noisy.to_rgb8(), 95).unwrap().len();
+
+        let fitted = fit_jpeg(&noisy, full_quality / 4).unwrap();
+
+        assert!(fitted.len() <= full_quality / 4);
+        assert!(image::load_from_memory(&fitted).unwrap().width() < 800);
+    }
+
+    #[test]
     fn orientation_6_turns_a_landscape_preview_portrait() {
         let landscape = DynamicImage::new_rgb8(30, 20);
         let upright = apply_orientation(landscape, Some(6));
@@ -181,5 +236,10 @@ mod tests {
         assert!(preview.width().max(preview.height()) >= 1280);
         assert!(meta.camera.is_some_and(|camera| camera.contains("X100F")));
         assert!(meta.shutter.is_some());
+
+        let jpeg = export_jpeg(&raf, 5_000_000).unwrap();
+        assert!(jpeg.len() <= 5_000_000);
+        let exported = image::load_from_memory(&jpeg).unwrap();
+        assert!(exported.width().max(exported.height()) > 4000);
     }
 }
