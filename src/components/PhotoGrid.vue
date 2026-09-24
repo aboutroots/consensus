@@ -15,6 +15,8 @@ const props = defineProps<{
   }[];
 }>();
 
+defineEmits<{ open: [photoId: number] }>();
+
 const gridClasses: Record<typeof props.zoom, string> = {
   sm: "grid-cols-3 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10 2xl:grid-cols-12 gap-2",
   md: "grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-8 gap-2.5",
@@ -34,6 +36,7 @@ const gridClass = computed(() => gridClasses[props.zoom]);
       :filename="photo.filename"
       :index="photo.index"
       :status="photo.status"
+      @dblclick="$emit('open', photo.id)"
     />
   </div>
 </template>

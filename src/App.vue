@@ -14,7 +14,9 @@ onMounted(() => library.loadCollections());
 const breadcrumbs = computed(() => {
   const collection = library.collectionById(Number(route.params.collectionId));
   if (!collection) return [];
-  return route.name === "negatives" ? [collection.name, "Original Negatives"] : [collection.name];
+  return route.name === "negatives" || route.name === "negatives-preview"
+    ? [collection.name, "Original Negatives"]
+    : [collection.name];
 });
 </script>
 

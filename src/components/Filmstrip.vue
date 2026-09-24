@@ -4,13 +4,17 @@ import PhotoCard from "@/components/PhotoCard.vue";
 
 defineProps<{
   photos: {
-    src: string;
+    id: number;
+    src?: string;
     alt: string;
     filename: string;
     index: string;
     status: DecisionState;
   }[];
+  currentId: number;
 }>();
+
+defineEmits<{ open: [photoId: number] }>();
 </script>
 
 <template>
@@ -20,12 +24,14 @@ defineProps<{
     <div class="grid grid-cols-9 gap-1.5">
       <PhotoCard
         v-for="photo in photos"
-        :key="photo.filename"
+        :key="photo.id"
         :src="photo.src"
         :alt="photo.alt"
         :filename="photo.filename"
         :index="photo.index"
         :status="photo.status"
+        :current="photo.id === currentId"
+        @click="$emit('open', photo.id)"
       />
     </div>
   </div>

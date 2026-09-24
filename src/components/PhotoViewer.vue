@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { PhotoMetadata } from "@/api/images";
 import type { DecisionState } from "@/domain/decision";
 import { ref } from "vue";
 import PhotoInfoPill from "@/components/PhotoInfoPill.vue";
@@ -8,17 +9,16 @@ import StatusRibbon from "@/components/StatusRibbon.vue";
 import ViewerActionBar from "@/components/ViewerActionBar.vue";
 
 defineProps<{
-  imageSrc: string;
+  imageSrc?: string;
   imageAlt: string;
-  camera: string;
-  focalLength: string;
-  aperture: string;
-  shutter: string;
-  iso: string;
-  statusLabel: string;
+  metadata?: PhotoMetadata;
+  /** Short decision label shown over the image; hidden when absent. */
+  statusLabel?: string;
   hints: { keys: string[]; label: string }[];
+  currentId: number;
   photos: {
-    src: string;
+    id: number;
+    src?: string;
     alt: string;
     filename: string;
     index: string;
@@ -31,6 +31,7 @@ defineEmits<{
   reject: [];
   previous: [];
   next: [];
+  open: [photoId: number];
 }>();
 
 const zoomed = ref(false);
@@ -50,18 +51,26 @@ function toggleZoom() {
         :zoom-icon="zoomed ? 'zoom_in' : 'fit_screen'"
         @toggle-zoom="toggleZoom"
       />
-      <CameraExifPill :camera="camera" :focal-length="focalLength" :aperture="aperture" :shutter="shutter" :iso="iso" />
+      <CameraExifPill
+        :camera="metadata?.camera"
+        :lens="metadata?.lens"
+        :focal-length="metadata?.focalLength"
+        :aperture="metadata?.aperture"
+        :shutter="metadata?.shutter"
+        :iso="metadata?.iso"
+      />
     </header>
 
     <div class="absolute inset-0 z-0 flex items-center justify-center overflow-hidden bg-main">
       <div class="relative w-full h-full flex items-center justify-center transition-transform duration-200 ease-out cursor-crosshair">
         <img
+          v-if="imageSrc"
           :src="imageSrc"
           :alt="imageAlt"
           class="max-w-full max-h-full object-contain pointer-events-none transition-all duration-300 rounded-sm shadow-2xl shadow-black/60"
         />
         <div class="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_center,transparent_65%,rgba(21,20,23,0.65)_100%)]" />
-        <StatusRibbon :label="statusLabel" />
+        <StatusRibbon v-if="statusLabel" :label="statusLabel" />
       </div>
     </div>
 
@@ -73,7 +82,7 @@ function toggleZoom() {
         @previous="$emit('previous')"
         @next="$emit('next')"
       />
-      <Filmstrip :photos="photos" />
+      <Filmstrip :photos="photos" :current-id="currentId" @open="$emit('open', $event)" />
     </footer>
   </section>
 </template>

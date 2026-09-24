@@ -7,6 +7,8 @@ defineProps<{
   filename: string;
   index: string;
   status: DecisionState;
+  /** Marks the card as the Photo currently shown elsewhere (e.g. in the viewer). */
+  current?: boolean;
 }>();
 </script>
 
@@ -14,6 +16,7 @@ defineProps<{
   <div
     class="group relative aspect-[3/2] bg-surface-container rounded-lg overflow-hidden cursor-pointer transition-all"
     :class="{
+      'outline-2 outline-offset-2 outline-on-surface': current,
       'ring-2 ring-primary-container/80 shadow-md': status === 'kept',
       'bg-surface-container-low opacity-40 hover:opacity-75': status === 'rejected',
       'border border-outline-delicate hover:border-primary-container/50 shadow-sm': status === 'undecided',

@@ -15,9 +15,13 @@ const routes = [
     }),
   },
   {
-    path: "/preview",
-    name: "preview",
+    path: "/collections/:collectionId/photos/:photoId",
+    name: "negatives-preview",
     component: () => import("@/pages/Preview.vue"),
+    props: (route: { params: { collectionId: string; photoId: string } }) => ({
+      collectionId: Number(route.params.collectionId),
+      photoId: Number(route.params.photoId),
+    }),
   },
 ];
 

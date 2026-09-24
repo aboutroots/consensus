@@ -1,18 +1,14 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import ShortcutHint from "@/components/ShortcutHint.vue";
+import { useImagesStore } from "@/stores/images";
 
-withDefaults(
-  defineProps<{
-    statusLabel?: string;
-    statusDetail?: string;
-    sessionNote?: string;
-  }>(),
-  {
-    statusLabel: "Library indexed & ready",
-    statusDetail: "(Finest resolution)",
-    sessionNote: "Quiet session • no distractions",
-  },
-);
+const images = useImagesStore();
+
+const status = computed(() => {
+  const progress = images.progress;
+  return progress ? `Preparing previews ${progress.done} / ${progress.total}` : "Ready";
+});
 </script>
 
 <template>
@@ -21,14 +17,8 @@ withDefaults(
   >
     <div class="flex items-center gap-space-md min-w-0 text-[11px] text-on-surface-variant font-light">
       <div class="flex items-center gap-1.5">
-        <span class="w-2 h-2 rounded-full bg-primary-container/80" />
-        <span>{{ statusLabel }}</span>
-        <span class="text-outline">{{ statusDetail }}</span>
-      </div>
-      <span class="text-outline-variant">•</span>
-      <div class="flex items-center gap-1 text-on-surface-variant">
-        <span class="material-symbols-outlined text-[13px] text-tertiary">spa</span>
-        <span>{{ sessionNote }}</span>
+        <span class="w-2 h-2 rounded-full" :class="images.progress ? 'bg-tertiary animate-pulse' : 'bg-primary-container/80'" />
+        <span>{{ status }}</span>
       </div>
     </div>
     <div class="flex items-center gap-3 shrink-0 text-[11px] text-outline font-light">

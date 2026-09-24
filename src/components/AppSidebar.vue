@@ -44,7 +44,7 @@ function showNegatives(collectionId: number) {
       >
         <div
           class="flex items-center justify-between py-1 px-2 rounded-md cursor-pointer transition-colors hover:bg-surface-container-low hover:text-on-surface"
-          :class="route.name === 'negatives' ? 'bg-surface-container-low text-on-surface' : 'text-on-surface-variant'"
+          :class="route.name === 'negatives' || route.name === 'negatives-preview' ? 'bg-surface-container-low text-on-surface' : 'text-on-surface-variant'"
           @click="showNegatives(collection.id)"
         >
           <div class="flex items-center gap-1.5 truncate">
