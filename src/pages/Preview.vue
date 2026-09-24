@@ -4,8 +4,8 @@ import { useRouter } from "vue-router";
 import type { Verdict } from "@/api/decisions";
 import GalleryControlStrip from "@/components/GalleryControlStrip.vue";
 import PhotoViewer from "@/components/PhotoViewer.vue";
-import { useDecisionStats } from "@/composables/useDecisionStats";
-import { filterCards, usePhotoCards } from "@/composables/usePhotoCards";
+import { usePhotoCards } from "@/composables/usePhotoCards";
+import { useViewSummary } from "@/composables/useViewSummary";
 import type { GalleryView } from "@/router/views";
 import { galleryLocation, previewLocation } from "@/router/views";
 import { useDecisionsStore } from "@/stores/decisions";
@@ -25,10 +25,10 @@ const decisions = useDecisionsStore();
 const ui = useUiStore();
 
 const cards = usePhotoCards(toRef(props, "view"));
-const stats = useDecisionStats(cards);
+const summary = useViewSummary(toRef(props, "view"), cards);
 
 /** The Photos the viewer steps through: the gallery's filter applied, keeping the shown Photo. */
-const navigable = computed(() => filterCards(cards.value, ui.filter, props.photoId));
+const navigable = computed(() => summary.apply(cards.value, props.photoId));
 const currentIndex = computed(() => navigable.value.findIndex((card) => card.id === props.photoId));
 const current = computed(() => navigable.value[currentIndex.value]);
 const canDecide = computed(() => props.view.kind === "participant");
@@ -116,10 +116,10 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
 <template>
   <div class="flex flex-col w-full h-[calc(100vh-2.25rem-2rem)]">
     <GalleryControlStrip
-      :reviewed="stats.reviewed.value"
-      :total="stats.total.value"
-      :chips="stats.chips.value"
-      :segments="stats.segments.value"
+      :reviewed="summary.reviewed.value"
+      :total="summary.total.value"
+      :chips="summary.chips.value"
+      :segments="summary.segments.value"
       :tabs="[]"
       active-filter=""
       :zoom="ui.zoom"

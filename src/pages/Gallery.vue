@@ -5,8 +5,8 @@ import { previewLocation } from "@/router/views";
 import { useRouter } from "vue-router";
 import GalleryControlStrip from "@/components/GalleryControlStrip.vue";
 import PhotoGrid from "@/components/PhotoGrid.vue";
-import { useDecisionStats } from "@/composables/useDecisionStats";
-import { filterCards, usePhotoCards } from "@/composables/usePhotoCards";
+import { usePhotoCards } from "@/composables/usePhotoCards";
+import { useViewSummary } from "@/composables/useViewSummary";
 import { useUiStore } from "@/stores/ui";
 
 const props = defineProps<{ view: GalleryView }>();
@@ -14,15 +14,10 @@ const props = defineProps<{ view: GalleryView }>();
 const router = useRouter();
 
 const cards = usePhotoCards(toRef(props, "view"));
-const stats = useDecisionStats(cards);
+const summary = useViewSummary(toRef(props, "view"), cards);
 const ui = useUiStore();
 
-const visibleCards = computed(() => filterCards(cards.value, ui.filter));
-const activeTab = computed(() => ui.filter.charAt(0).toUpperCase() + ui.filter.slice(1));
-
-function selectTab(label: string) {
-  ui.filter = label.toLowerCase() as typeof ui.filter;
-}
+const visibleCards = computed(() => summary.apply(cards.value));
 
 /** Scrolls to and focuses the Photo last shown in the viewer, once its card is rendered. */
 watch(
@@ -49,14 +44,14 @@ function openFullPreview() {
 <template>
   <div class="flex flex-col w-full">
     <GalleryControlStrip
-      :reviewed="stats.reviewed.value"
-      :total="stats.total.value"
-      :chips="stats.chips.value"
-      :segments="stats.segments.value"
-      :tabs="stats.tabs.value"
-      :active-filter="activeTab"
+      :reviewed="summary.reviewed.value"
+      :total="summary.total.value"
+      :chips="summary.chips.value"
+      :segments="summary.segments.value"
+      :tabs="summary.tabs.value"
+      :active-filter="summary.activeLabel.value"
       :zoom="ui.zoom"
-      @update:active-filter="selectTab"
+      @update:active-filter="summary.select"
       @update:zoom="ui.zoom = $event"
       @full-preview="openFullPreview"
     />
@@ -64,7 +59,7 @@ function openFullPreview() {
     <div class="w-full px-space-lg py-4 pb-16">
       <PhotoGrid :zoom="ui.zoom" :photos="visibleCards" @open="openPhoto" />
       <p v-if="cards.length && !visibleCards.length" class="py-16 text-center text-[12px] text-outline">
-        No {{ ui.filter }} photos here.
+        No photos match {{ summary.activeLabel.value }}.
       </p>
     </div>
   </div>
