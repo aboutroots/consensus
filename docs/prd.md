@@ -154,6 +154,9 @@ Exports a set of photos (typically a multi-select from §6.2) to a folder the us
 
 In both cases the originals are left untouched.
 
+- **JPG size**: each JPEG uses the highest quality and resolution that keeps the file at or under **5 MB**.
+- **Name collisions**: when a file with the same name already exists in the destination, the user is asked per file whether to overwrite, skip or keep both (renamed). The prompt also offers "apply to all remaining", as file managers do.
+
 ## 7. Interaction and performance
 
 Throughput is the main goal. The loop is: browse → decide → next → decide → next. Every unnecessary click matters.
@@ -215,5 +218,3 @@ Known gaps between the code and this document:
 
 1. **App data location**: where are the decisions and the thumbnail cache stored? Per collection next to the photos, or in the app data directory?
 2. **Clear shortcut**: which key clears a decision?
-3. **JPG export settings**: quality, size, and whether to use the RAW's embedded preview or a full decode.
-4. **Name collisions on export**: overwrite, skip, or rename when a file already exists in the destination.
