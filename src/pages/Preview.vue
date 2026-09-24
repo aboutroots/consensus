@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { DecisionState } from "@/domain/decision";
 import { ref } from "vue";
 import { useRouter } from "vue-router";
 import GalleryControlStrip from "@/components/GalleryControlStrip.vue";
@@ -15,8 +16,8 @@ const stats = {
   reviewed: 342,
   total: 1000,
   chips: [
-    { label: "chosen", count: 84, textClass: "text-primary", dotClass: "bg-primary-container" },
-    { label: "passed", count: 218, textClass: "text-secondary", dotClass: "bg-secondary/70" },
+    { label: "kept", count: 84, textClass: "text-primary", dotClass: "bg-primary-container" },
+    { label: "rejected", count: 218, textClass: "text-secondary", dotClass: "bg-secondary/70" },
     { label: "undecided", count: 40, textClass: "text-on-surface-variant", dotClass: "bg-outline" },
   ],
 };
@@ -41,7 +42,7 @@ const photos: {
   alt: string;
   filename: string;
   index: string;
-  status: "kept" | "passed" | "undecided";
+  status: DecisionState;
 }[] = [
   { index: "39", filename: "IMG_0539.CR3", status: "kept", alt: "Finnish pine forest along lakeside trail at twilight with golden moss and soft evening mist.", src: "https://lh3.googleusercontent.com/aida-public/AB6AXuDtWY7XEPDXxpDlgvPtjbuKgI9Cks9XgtI3hKPStHTNH201KtoS9LvM7GFT_pT6rcRrxcXoEkMkaolGe5dcDi3Mpxe-_cBWxKQPIcKjx9GP52OrhpCyWb51VXh-pIR-3YpnhkxGZribEqJ9t69JUjQSwno8k33t-mOBCJTp2K0vph1CvnCFOKYP1MsSZ6DElRI8Kw7cIr81-AVr7PljTwY5VqK44sOgB4PFreOAz60-Hc_m0NVO3oQI" },
   { index: "40", filename: "IMG_0540.CR3", status: "kept", alt: "Wide shot of red Finnish wooden sauna cabin by the water edge under early evening twilight.", src: "https://lh3.googleusercontent.com/aida-public/AB6AXuCeiqpldwoCyvwJtkvPYnOgo-9SK1Uv8oypJhA1kGDeBz8poLRV460U-R57XzEZYxCJTaA_05ASi9trZFq0kSbFYjASY0Lg4EK45h64OOC-YWPB4SR2-xleFc_V-aSbfUP98oiEB4xM-GZJPcGScP7MKH_gdUUnOv6v5BwSvN631vH0qmZnp7tfmlr6QJVmgDg9hzVDE6fjEdyZOxtwrm0HjedY7Bmk5t-j584SqfULj7lK0ESgLASV" },
@@ -49,7 +50,7 @@ const photos: {
   { index: "42", filename: "IMG_0542.CR3", status: "kept", alt: "Close thumbnail view of Lake Saimaa sunset mirroring violet clouds and silhouette pine trees.", src: "https://lh3.googleusercontent.com/aida-public/AB6AXuBCAsbdslyKxIlb6Z6nWzUJ0jr_OE31yItBiYE07ZqzRTQXxZaiwV1xX9n4FwtEOXFGoasZJsj6MHcCOAqz2q86_GhCb2tXjS6G3clmaOM8DWEw8Y3qDMvAB7_UNBCoQwRH-rBupqH8mmr0IjpK79oDEf0s2Ok20zXdvmfi7WjtWCVA0hmCPeIrGIw3vK50e54CiR5oT8pbSqf4CsmWGSh1FnKax-0mSn_YFQfx6zws9JodkBu6x92_" },
   { index: "43", filename: "IMG_0543.CR3", status: "undecided", alt: "Close-up macro of Finnish wild lingonberries covered in evening dew drops on mossy forest ground.", src: "https://lh3.googleusercontent.com/aida-public/AB6AXuAVk1Exo41Tt2LMIid6Ha0H5yhBR_03fonld-BbPV0jDno320X1KAczBCgtRq0Mpk3LZKJD94U-QgmwbO0MEZK-gxmFq1L8K-wh7KJuSUlsVlV_9cKUA-mrr5o9C-EmcpUr2FPrGsY25ig-_N8j89zI1IOnHJFlR3Bm1uzT7uECh6V5C9K0K89XhHk0lbslcxN350B4HcVsIsjFQfneK0HhhUp8aPHNWYQrw3PwNvsw63fvx4_F4Usi" },
   { index: "44", filename: "IMG_0544.CR3", status: "undecided", alt: "Wooden rowboat gliding silently over still Finnish lake at deep twilight hour.", src: "https://lh3.googleusercontent.com/aida-public/AB6AXuBWRwdR01gifQwqR4sWK7-xcvZMVbiQGr4tWmQbUcDyo84lsTUc4xc22j5AI8wBRqT2B-THY4NrWKcUtRmV04J6z_2Y6IREqvNjgoADZK7W2TRfDzC3-yc84HsHT6mCJwgnZV8UWKkbb1jrsGzsDDfSD_qC_BOhG8Adzw1bKRVrkeKs4Y95ShjAquVZosBSAXESjmKLgABgfFMZ_afDfrji3CDVqnGM5j5oBAkVwikH-yirjczNz2db" },
-  { index: "45", filename: "IMG_0545.CR3", status: "passed", alt: "Granite glacial boulders on the Finnish shoreline bathed in subtle peach sunset reflection.", src: "https://lh3.googleusercontent.com/aida-public/AB6AXuDYUvzZG2G4VtaUh_x7chlgZDJgaXcRNnsBUVJxzQOBhBmZbJo366n8P9FnAe3_3Ifl8ksNmTKOZ77B9A-wbJCJOo05mayNXRDgd-CJqufq9E2-sOilad7B-rG8aJmgwdRZRdGWpWZOYLg_j4QhnGs-CuOoypKnZY9Xa7VxrnBGmZce6D0obA8rdua4tH7hCfsxV_sgdCZPwlEysAYPlTbEPkCeaDyqr3PYJlqUf1HhNXsyMOwrSu76" },
+  { index: "45", filename: "IMG_0545.CR3", status: "rejected", alt: "Granite glacial boulders on the Finnish shoreline bathed in subtle peach sunset reflection.", src: "https://lh3.googleusercontent.com/aida-public/AB6AXuDYUvzZG2G4VtaUh_x7chlgZDJgaXcRNnsBUVJxzQOBhBmZbJo366n8P9FnAe3_3Ifl8ksNmTKOZ77B9A-wbJCJOo05mayNXRDgd-CJqufq9E2-sOilad7B-rG8aJmgwdRZRdGWpWZOYLg_j4QhnGs-CuOoypKnZY9Xa7VxrnBGmZce6D0obA8rdua4tH7hCfsxV_sgdCZPwlEysAYPlTbEPkCeaDyqr3PYJlqUf1HhNXsyMOwrSu76" },
   { index: "46", filename: "IMG_0546.CR3", status: "undecided", alt: "Aerial drone perspective looking down onto Finnish archipelago islands surrounded by crystal dark water.", src: "https://lh3.googleusercontent.com/aida-public/AB6AXuAz0jobn00o41WgFc-ySYdqeoa8hNq6s3rA5enskFAWirPXYDQQy9peR8wvMHm_FdmVyOYAduowj081wpszuh_vvbmZQTwaw_Y1hIcTh7Hma8EgqtZF4gMLbJzamA6EyOqbx8StVre9KgueBgWEJbo13oU1OKjVI3eKOOEqIseSSahIF1FCxzPiZHzRO52BfKYO8rTlVIJwM8ZZAChlaRoAIXBGW1o7eE7euIN9F5FQv58oQLDDiezK" },
   { index: "47", filename: "IMG_0547.CR3", status: "undecided", alt: "Silhouetted pines against a soft green aurora borealis band starting to glow above the northern Finnish lake horizon.", src: "https://lh3.googleusercontent.com/aida-public/AB6AXuDfF9MOXPgxngh6kSWx2nz9ZSO-xoyHlRFUHpT2Nu7iojm2Zt2YFCQtQUN15CzDHMMJTYs7vTmdtGRKUelkEylJo-8YH9T9AciNU1aL5LomGrSZTcrAf_KCsUn7EqNdniPgIo_WXEKMtOxfIQa59jk_MOr7ELh8nuoTvQw9bsoaqkMQlXJ6X9RJtJ-EDS-MifAbgvIzDUJRVjAQ4FA-k8pcsXWRGb-SgL_baW4GhHO7WhnbZOGBQYyp" },
 ];

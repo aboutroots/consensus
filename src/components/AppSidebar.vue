@@ -98,7 +98,7 @@ function removePerson(name: string) {
           class="w-full flex items-center justify-center gap-1.5 py-1.5 px-2 bg-surface-container-lowest hover:bg-surface-container border border-dashed border-outline-delicate hover:border-primary-container/40 rounded-lg text-on-surface-variant hover:text-on-surface text-[11px] transition-colors"
         >
           <span class="material-symbols-outlined text-[13px] text-primary-container">add_circle</span>
-          <span>+ Add Selection Pass</span>
+          <span>+ Add Pass</span>
         </button>
       </CollectionItem>
 
@@ -117,13 +117,6 @@ function removePerson(name: string) {
         <span class="material-symbols-outlined text-[14px] text-primary-container">add</span>
         <span class="font-medium">+ New Collection</span>
       </button>
-      <div
-        class="flex items-center gap-1.5 px-2 py-0.5 text-outline text-[10px] truncate"
-        title="Vault: Finland Winter 2026"
-      >
-        <span class="material-symbols-outlined text-[12px] shrink-0 text-primary-container/70">nature_people</span>
-        <span class="truncate">Vault / Finland Winter 2026</span>
-      </div>
     </div>
   </aside>
 </template>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import type { DecisionState } from "@/domain/decision";
 import { ref } from "vue";
-import AssetInfoPill from "@/components/AssetInfoPill.vue";
+import PhotoInfoPill from "@/components/PhotoInfoPill.vue";
 import CameraExifPill from "@/components/CameraExifPill.vue";
 import Filmstrip from "@/components/Filmstrip.vue";
 import StatusRibbon from "@/components/StatusRibbon.vue";
@@ -21,7 +22,7 @@ defineProps<{
     alt: string;
     filename: string;
     index: string;
-    status: "kept" | "passed" | "undecided";
+    status: DecisionState;
   }[];
 }>();
 
@@ -44,7 +45,7 @@ function toggleZoom() {
     class="relative w-full flex-1 min-h-0 overflow-hidden select-none bg-main flex flex-col justify-between"
   >
     <header class="relative z-30 w-full px-5 pt-4 flex items-start justify-between pointer-events-none">
-      <AssetInfoPill
+      <PhotoInfoPill
         :zoom-label="zoomed ? '1:1' : 'Fit'"
         :zoom-icon="zoomed ? 'zoom_in' : 'fit_screen'"
         @toggle-zoom="toggleZoom"

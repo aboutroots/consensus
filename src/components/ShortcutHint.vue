@@ -4,14 +4,14 @@ withDefaults(
     keyLabel: string;
     label: string;
     /** Visual treatment: bordered rectangle (chrome bars) or a colored pill (status bar). */
-    tone?: "neutral" | "kept" | "passed" | "toggle";
+    tone?: "neutral" | "kept" | "rejected" | "toggle";
   }>(),
   { tone: "neutral" },
 );
 
 const pillClasses: Record<string, string> = {
   kept: "bg-kept-chip text-primary font-medium rounded-full",
-  passed: "bg-passed-container text-secondary rounded-full",
+  rejected: "bg-rejected-container text-secondary rounded-full",
   toggle: "bg-surface-hover text-on-surface rounded-full",
 };
 </script>

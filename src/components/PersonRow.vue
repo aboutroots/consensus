@@ -42,7 +42,7 @@ defineEmits<{
     <div class="flex items-center gap-1.5">
       <span class="text-[10px] text-outline group-hover:hidden">{{ count }}</span>
       <button
-        class="hidden group-hover:flex items-center justify-center text-outline hover:text-secondary transition-colors p-0.5 rounded hover:bg-passed-container"
+        class="hidden group-hover:flex items-center justify-center text-outline hover:text-secondary transition-colors p-0.5 rounded hover:bg-rejected-container"
         :title="`Remove ${name} from this pass`"
         @click="$emit('remove')"
       >

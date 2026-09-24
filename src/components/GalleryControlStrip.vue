@@ -13,7 +13,7 @@ withDefaults(
     tabs: { label: string; count: number; countClass?: string }[];
     activeFilter: string;
     zoom: "sm" | "md" | "lg";
-    /** Hides the filter tabs and the sort/filter icon buttons (e.g. on the single-asset preview page). */
+    /** Hides the filter tabs and the sort/filter icon buttons (e.g. on the single-photo preview page). */
     showFilters?: boolean;
   }>(),
   { showFilters: true },

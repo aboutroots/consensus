@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { DecisionState } from "@/domain/decision";
 import { ref } from "vue";
 import { useRouter } from "vue-router";
 import GalleryControlStrip from "@/components/GalleryControlStrip.vue";
@@ -17,13 +18,13 @@ const stats = {
   total: 1000,
   chips: [
     {
-      label: "chosen",
+      label: "kept",
       count: 84,
       textClass: "text-primary",
       dotClass: "bg-primary-container",
     },
     {
-      label: "passed",
+      label: "rejected",
       count: 218,
       textClass: "text-secondary",
       dotClass: "bg-secondary/70",
@@ -47,11 +48,11 @@ const progressSegments = [
 const filterTabs = [
   { label: "All", count: 1000 },
   {
-    label: "Chosen",
+    label: "Kept",
     count: 84,
     countClass: "text-primary-container font-medium ml-1",
   },
-  { label: "Passed", count: 218, countClass: "text-secondary ml-1" },
+  { label: "Rejected", count: 218, countClass: "text-secondary ml-1" },
   { label: "Undecided", count: 40, countClass: "text-outline font-light ml-1" },
 ];
 
@@ -60,7 +61,7 @@ const photos: {
   alt: string;
   filename: string;
   index: string;
-  status: "kept" | "passed" | "undecided";
+  status: DecisionState;
 }[] = [
   {
     index: "01",
@@ -79,7 +80,7 @@ const photos: {
   {
     index: "03",
     filename: "IMG_0419.CR3",
-    status: "passed",
+    status: "rejected",
     alt: "Motion-blurred handheld landscape of frozen Finnish lake during heavy snow squall with muted low light, soft focus camera shake",
     src: "https://lh3.googleusercontent.com/aida-public/AB6AXuAEnCm0IHYz6VKGqO-oMafgD-e0nUEfhr4BVqJOhnZegyHbV0jRe97eSAQmLcbQ7E8UKAgPtC3w04aTLlsoEM4iioR6qacM1yN3Aqoh_vbJN0sfe-VlH1OJOty9ukGRMgJFSZepZiLP0D1_JO_5xuFg5ry2SPBLK9nAFAvMb8D6JqYJfOlkCVabG-bGJADjMxyc19ZQnjBb_u2CQ911vLGKCDoR-SbKv1k9aWkiCgkrazizfXIRBD4m",
   },
@@ -107,7 +108,7 @@ const photos: {
   {
     index: "07",
     filename: "IMG_0423.CR3",
-    status: "passed",
+    status: "rejected",
     alt: "Overexposed glaring white snow tundra with blown-out highlights and heavy lens flare obstructing trees in northern Oulu Finland",
     src: "https://lh3.googleusercontent.com/aida-public/AB6AXuDJ6cv4ixgOEFDG1q2zepCoUfr-4q0HpYV_gFKp_KbUCfiOv0bH1iJS_-ALBGJRbwQxTbAT17kl80v9HtFcbsP-KFTjRaQjylyiO9eef8G_ihpYfpW5dZtY2X-_ase3uT4IYcSFnJw-etWZ-PNh0e0ScAjT_hGOBIBDyc0Ix09q0HV-MPTre4ZQNcoa98McD-jpxAgjbtjXHQtRs7bmsYYLLaENcpshktR61Bebt7ul6ZOuYt5ZtDu2",
   },
@@ -135,7 +136,7 @@ const photos: {
   {
     index: "11",
     filename: "IMG_0427.CR3",
-    status: "passed",
+    status: "rejected",
     alt: "Huskies pulling a sled across snow trail with missed focal point, heavy foreground blur and misaligned horizon",
     src: "https://lh3.googleusercontent.com/aida-public/AB6AXuDZkMWxM1q_EeyXVFjbZpSNNGc5UpBCS0kgNi8QATHhK-BceqmlDtjTYtzjy_SbGlq9oKeBMzwd8kwuXERsfasv9YIGKQ7QENDxTfwgpyOKiCTrLmJeBDqmij9a1dsaIQ7wed-vyMI2UIR02IlSGlOxh-kCP2jiGN1MnnBJSrbXt-vaSFWe78DOcTYaI9JljsixAReMER6HlcPeEarKJbtib5cdgsxNtNAimIjbT6HydOohYUeeo17d",
   },

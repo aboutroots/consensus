@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { DecisionState } from "@/domain/decision";
 import PhotoCard from "@/components/PhotoCard.vue";
 
 defineProps<{
@@ -7,7 +8,7 @@ defineProps<{
     alt: string;
     filename: string;
     index: string;
-    status: "kept" | "passed" | "undecided";
+    status: DecisionState;
   }[];
 }>();
 </script>

@@ -35,8 +35,8 @@ defineEmits<{
       />
       <div class="h-6 w-[1px] bg-outline-variant mx-0.5" />
       <div class="flex items-center gap-1">
-        <NavButton icon="chevron_left" title="Previous Asset (Left Arrow)" @click="$emit('previous')" />
-        <NavButton icon="chevron_right" title="Next Asset (Right Arrow)" @click="$emit('next')" />
+        <NavButton icon="chevron_left" title="Previous photo (Left Arrow)" @click="$emit('previous')" />
+        <NavButton icon="chevron_right" title="Next photo (Right Arrow)" @click="$emit('next')" />
       </div>
     </div>
     <div class="flex items-center gap-2 text-[11px] text-outline">

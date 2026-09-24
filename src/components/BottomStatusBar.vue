@@ -38,7 +38,7 @@ withDefaults(
       <span class="text-outline-variant">•</span>
       <ShortcutHint key-label="1" label="Keep" tone="kept" />
       <span class="text-outline-variant">•</span>
-      <ShortcutHint key-label="2" label="Pass" tone="passed" />
+      <ShortcutHint key-label="2" label="Reject" tone="rejected" />
       <span class="text-outline-variant">•</span>
       <ShortcutHint key-label="Space" label="Full preview" tone="toggle" />
     </div>
