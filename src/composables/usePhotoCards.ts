@@ -1,10 +1,21 @@
 import { computed, watch, type Ref } from "vue";
+import type { Verdict } from "@/api/decisions";
 import type { DecisionState } from "@/domain/decision";
+import { participantColor } from "@/domain/participants";
+import type { Verdicts } from "@/domain/results";
 import type { GalleryView } from "@/router/views";
 import type { PhotoFilter } from "@/stores/ui";
 import { useDecisionsStore } from "@/stores/decisions";
 import { useImagesStore } from "@/stores/images";
 import { useLibraryStore } from "@/stores/library";
+
+/** One Participant's verdict shown on a card, in that Participant's colour. */
+export interface VerdictMarker {
+  participantId: number;
+  name: string;
+  colorClass: string;
+  verdict?: Verdict;
+}
 
 /** What a gallery or filmstrip card shows for one Photo. */
 export interface PhotoCardData {
@@ -15,6 +26,10 @@ export interface PhotoCardData {
   /** 1-based position within the list, as displayed. */
   index: string;
   status: DecisionState;
+  /** Every verdict on this Photo the view may show, keyed by Participant id. */
+  verdicts: Verdicts;
+  /** Other Participants' verdicts, shown in Together and Results only. */
+  markers: VerdictMarker[];
 }
 
 /**
@@ -36,15 +51,36 @@ export function usePhotoCards(view: Ref<GalleryView>) {
     { immediate: true, deep: true },
   );
 
+  /** Participants whose markers the view shows: every Person in Together, everyone in Results. */
+  const markedParticipants = computed(() => {
+    const current = view.value;
+    if (current.kind === "negatives") return [];
+    const participants = library.passById(current.passId)?.participants ?? [];
+    if (current.kind === "results") return participants;
+    const viewer = participants.find((p) => p.id === current.participantId);
+    return viewer?.isTogether ? participants.filter((p) => !p.isTogether) : [];
+  });
+
   return computed<PhotoCardData[]>(() =>
-    library.photosOf(view.value).map((photo, position) => ({
-      id: photo.id,
-      src: images.urls[photo.id]?.thumbnail,
-      alt: photo.filename,
-      filename: photo.filename,
-      index: String(position + 1),
-      status: decisions.stateIn(view.value, photo.id),
-    })),
+    library.photosOf(view.value).map((photo, position) => {
+      const verdicts = decisions.verdictsIn(view.value, photo.id);
+      const participants = markedParticipants.value;
+      return {
+        id: photo.id,
+        src: images.urls[photo.id]?.thumbnail,
+        alt: photo.filename,
+        filename: photo.filename,
+        index: String(position + 1),
+        status: decisions.stateIn(view.value, photo.id),
+        verdicts,
+        markers: participants.map((participant) => ({
+          participantId: participant.id,
+          name: participant.name,
+          colorClass: participantColor(participant, library.passById(participant.passId)?.participants ?? []),
+          verdict: verdicts[participant.id],
+        })),
+      };
+    }),
   );
 }
 

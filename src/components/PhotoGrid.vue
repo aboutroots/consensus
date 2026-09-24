@@ -1,18 +1,11 @@
 <script setup lang="ts">
-import type { DecisionState } from "@/domain/decision";
+import type { PhotoCardData } from "@/composables/usePhotoCards";
 import { computed } from "vue";
 import PhotoCard from "@/components/PhotoCard.vue";
 
 const props = defineProps<{
   zoom: "sm" | "md" | "lg";
-  photos: {
-    id: number;
-    src?: string;
-    alt: string;
-    filename: string;
-    index: string;
-    status: DecisionState;
-  }[];
+  photos: PhotoCardData[];
 }>();
 
 defineEmits<{ open: [photoId: number] }>();
@@ -36,6 +29,7 @@ const gridClass = computed(() => gridClasses[props.zoom]);
       :filename="photo.filename"
       :index="photo.index"
       :status="photo.status"
+      :markers="photo.markers"
       :data-photo-id="photo.id"
       tabindex="0"
       class="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-container"

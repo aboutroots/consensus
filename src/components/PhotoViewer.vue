@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { PhotoMetadata } from "@/api/images";
-import type { DecisionState } from "@/domain/decision";
+import type { PhotoCardData, VerdictMarker } from "@/composables/usePhotoCards";
+import VerdictMarkers from "@/components/VerdictMarkers.vue";
 import { ref } from "vue";
 import PhotoInfoPill from "@/components/PhotoInfoPill.vue";
 import CameraExifPill from "@/components/CameraExifPill.vue";
@@ -14,17 +15,12 @@ defineProps<{
   metadata?: PhotoMetadata;
   /** Short decision label shown over the image; hidden when absent. */
   statusLabel?: string;
+  /** Other Participants' verdicts on the shown Photo, with names; hidden when empty. */
+  markers?: VerdictMarker[];
   hints: { keys: string[]; label: string }[];
   canDecide: boolean;
   currentId: number;
-  photos: {
-    id: number;
-    src?: string;
-    alt: string;
-    filename: string;
-    index: string;
-    status: DecisionState;
-  }[];
+  photos: PhotoCardData[];
 }>();
 
 defineEmits<{
@@ -53,6 +49,12 @@ function toggleZoom() {
         :zoom-icon="zoomed ? 'zoom_in' : 'fit_screen'"
         @toggle-zoom="toggleZoom"
       />
+      <div
+        v-if="markers?.length"
+        class="pointer-events-auto bg-viewer-pill/85 backdrop-blur-md px-3 py-1.5 rounded-full border border-outline-delicate/60 shadow-lg"
+      >
+        <VerdictMarkers :markers="markers" labelled />
+      </div>
       <CameraExifPill
         :camera="metadata?.camera"
         :lens="metadata?.lens"

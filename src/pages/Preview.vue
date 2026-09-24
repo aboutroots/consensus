@@ -134,6 +134,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
       :hints="hints"
       :can-decide="canDecide"
       :status-label="statusLabel"
+      :markers="current?.markers"
       :photos="filmstrip"
       :current-id="photoId"
       @keep="decide('kept')"

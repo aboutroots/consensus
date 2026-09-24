@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import type { VerdictMarker } from "@/composables/usePhotoCards";
 import type { DecisionState } from "@/domain/decision";
+import VerdictMarkers from "@/components/VerdictMarkers.vue";
 defineProps<{
   /** Thumbnail URL; a neutral placeholder is shown while it is missing. */
   src?: string;
@@ -9,6 +11,8 @@ defineProps<{
   status: DecisionState;
   /** Marks the card as the Photo currently shown elsewhere (e.g. in the viewer). */
   current?: boolean;
+  /** Other Participants' verdicts, drawn in the top-right corner. */
+  markers?: VerdictMarker[];
 }>();
 </script>
 
@@ -50,6 +54,13 @@ defineProps<{
         v-else
         class="px-2 py-0.5 rounded-full bg-background/80 backdrop-blur-md text-[10px] text-on-surface-variant font-light"
       >{{ index }}</span>
+    </div>
+
+    <div
+      v-if="markers?.length"
+      class="absolute top-1.5 right-1.5 px-1.5 py-1 rounded-full bg-background/75 backdrop-blur-md"
+    >
+      <VerdictMarkers :markers="markers" />
     </div>
 
     <div

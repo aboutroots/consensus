@@ -1,16 +1,9 @@
 <script setup lang="ts">
-import type { DecisionState } from "@/domain/decision";
+import type { PhotoCardData } from "@/composables/usePhotoCards";
 import PhotoCard from "@/components/PhotoCard.vue";
 
 defineProps<{
-  photos: {
-    id: number;
-    src?: string;
-    alt: string;
-    filename: string;
-    index: string;
-    status: DecisionState;
-  }[];
+  photos: PhotoCardData[];
   currentId: number;
 }>();
 
@@ -30,6 +23,7 @@ defineEmits<{ open: [photoId: number] }>();
         :filename="photo.filename"
         :index="photo.index"
         :status="photo.status"
+      :markers="photo.markers"
         :current="photo.id === currentId"
         @click="$emit('open', photo.id)"
       />
