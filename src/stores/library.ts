@@ -1,4 +1,4 @@
-import { defineStore } from "pinia";
+import { acceptHMRUpdate, defineStore } from "pinia";
 import { ref } from "vue";
 import * as collectionsApi from "@/api/collections";
 import * as passesApi from "@/api/passes";
@@ -104,3 +104,5 @@ export const useLibraryStore = defineStore("library", () => {
     collectionOf,
   };
 });
+
+if (import.meta.hot) import.meta.hot.accept(acceptHMRUpdate(useLibraryStore, import.meta.hot));

@@ -1,4 +1,4 @@
-import { defineStore } from "pinia";
+import { acceptHMRUpdate, defineStore } from "pinia";
 import { computed, ref } from "vue";
 import * as api from "@/api/images";
 import type { PhotoImageUrls, PhotoMetadata } from "@/api/images";
@@ -40,3 +40,5 @@ export const useImagesStore = defineStore("images", () => {
 
   return { urls, failed, metadata, request, loadMetadata, progress };
 });
+
+if (import.meta.hot) import.meta.hot.accept(acceptHMRUpdate(useImagesStore, import.meta.hot));

@@ -1,6 +1,7 @@
 import { computed, watch, type Ref } from "vue";
 import type { DecisionState } from "@/domain/decision";
 import type { GalleryView } from "@/router/views";
+import type { PhotoFilter } from "@/stores/ui";
 import { useDecisionsStore } from "@/stores/decisions";
 import { useImagesStore } from "@/stores/images";
 import { useLibraryStore } from "@/stores/library";
@@ -45,4 +46,13 @@ export function usePhotoCards(view: Ref<GalleryView>) {
       status: decisions.stateIn(view.value, photo.id),
     })),
   );
+}
+
+/**
+ * The cards matching `filter`. The card with `keepId`, if any, stays in the list even when it no
+ * longer matches, so deciding on the shown Photo does not pull it out from under the viewer.
+ */
+export function filterCards(cards: PhotoCardData[], filter: PhotoFilter, keepId?: number): PhotoCardData[] {
+  if (filter === "all") return cards;
+  return cards.filter((card) => card.status === filter || card.id === keepId);
 }

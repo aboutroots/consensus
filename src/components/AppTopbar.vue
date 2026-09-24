@@ -11,7 +11,7 @@ withDefaults(
   }>(),
   {
     title: "Consensus",
-    badge: "Open Settings",
+    badge: undefined,
     breadcrumbs: () => [],
   },
 );

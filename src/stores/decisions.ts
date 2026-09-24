@@ -1,4 +1,4 @@
-import { defineStore } from "pinia";
+import { acceptHMRUpdate, defineStore } from "pinia";
 import { ref } from "vue";
 import * as api from "@/api/decisions";
 import type { Verdict } from "@/api/decisions";
@@ -47,5 +47,12 @@ export const useDecisionsStore = defineStore("decisions", () => {
     return byPass.value[view.passId]?.[view.participantId]?.[photoId] ?? "undecided";
   }
 
-  return { load, decide, stateIn };
+  /** How many Photos a Participant has decided on. Only meant for showing that Participant's own progress. */
+  function decidedCount(passId: number, participantId: number): number {
+    return Object.keys(byPass.value[passId]?.[participantId] ?? {}).length;
+  }
+
+  return { load, decide, stateIn, decidedCount };
 });
+
+if (import.meta.hot) import.meta.hot.accept(acceptHMRUpdate(useDecisionsStore, import.meta.hot));

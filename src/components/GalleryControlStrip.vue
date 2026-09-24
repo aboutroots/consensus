@@ -13,7 +13,7 @@ withDefaults(
     tabs: { label: string; count: number; countClass?: string }[];
     activeFilter: string;
     zoom: "sm" | "md" | "lg";
-    /** Hides the filter tabs and the sort/filter icon buttons (e.g. on the single-photo preview page). */
+    /** Hides the filter tabs (e.g. on the single-photo preview page). */
     showFilters?: boolean;
   }>(),
   { showFilters: true },
@@ -46,20 +46,6 @@ defineEmits<{
       <div v-else />
       <div class="flex items-center gap-2.5 shrink-0">
         <ZoomToggle :model-value="zoom" @update:model-value="$emit('update:zoom', $event)" @full-preview="$emit('full-preview')" />
-        <div v-if="showFilters" class="flex items-center gap-1 text-outline pl-1">
-          <button
-            class="w-7 h-7 flex items-center justify-center rounded-full hover:bg-surface-container hover:text-on-surface transition-colors"
-            title="Adjust sort"
-          >
-            <span class="material-symbols-outlined text-[16px]">tune</span>
-          </button>
-          <button
-            class="w-7 h-7 flex items-center justify-center rounded-full hover:bg-surface-container hover:text-on-surface transition-colors"
-            title="Filter attributes"
-          >
-            <span class="material-symbols-outlined text-[16px]">sort</span>
-          </button>
-        </div>
       </div>
     </div>
   </div>

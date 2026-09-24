@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, toRef, watch } from "vue";
+import { computed, onBeforeUnmount, onMounted, toRef, watch } from "vue";
 import { useRouter } from "vue-router";
 import type { Verdict } from "@/api/decisions";
 import GalleryControlStrip from "@/components/GalleryControlStrip.vue";
 import PhotoViewer from "@/components/PhotoViewer.vue";
 import { useDecisionStats } from "@/composables/useDecisionStats";
-import { usePhotoCards } from "@/composables/usePhotoCards";
+import { filterCards, usePhotoCards } from "@/composables/usePhotoCards";
 import type { GalleryView } from "@/router/views";
 import { galleryLocation, previewLocation } from "@/router/views";
 import { useDecisionsStore } from "@/stores/decisions";
@@ -23,18 +23,19 @@ const router = useRouter();
 const images = useImagesStore();
 const decisions = useDecisionsStore();
 const ui = useUiStore();
-const zoom = ref<"sm" | "md" | "lg">("md");
 
 const cards = usePhotoCards(toRef(props, "view"));
 const stats = useDecisionStats(cards);
 
-const currentIndex = computed(() => cards.value.findIndex((card) => card.id === props.photoId));
-const current = computed(() => cards.value[currentIndex.value]);
+/** The Photos the viewer steps through: the gallery's filter applied, keeping the shown Photo. */
+const navigable = computed(() => filterCards(cards.value, ui.filter, props.photoId));
+const currentIndex = computed(() => navigable.value.findIndex((card) => card.id === props.photoId));
+const current = computed(() => navigable.value[currentIndex.value]);
 const canDecide = computed(() => props.view.kind === "participant");
 
 const filmstrip = computed(() => {
-  const start = Math.max(0, Math.min(currentIndex.value - 4, cards.value.length - FILMSTRIP_SIZE));
-  return cards.value.slice(start, start + FILMSTRIP_SIZE);
+  const start = Math.max(0, Math.min(currentIndex.value - 4, navigable.value.length - FILMSTRIP_SIZE));
+  return navigable.value.slice(start, start + FILMSTRIP_SIZE);
 });
 
 const statusLabel = computed(() => {
@@ -53,7 +54,7 @@ watch(
 
 watch([currentIndex, () => images.urls], () => {
   for (const offset of PRELOAD_OFFSETS) {
-    const neighbour = cards.value[currentIndex.value + offset];
+    const neighbour = navigable.value[currentIndex.value + offset];
     const url = neighbour && images.urls[neighbour.id]?.preview;
     if (url) new Image().src = url;
   }
@@ -76,7 +77,7 @@ function show(photoId: number) {
 }
 
 function step(offset: number) {
-  const next = cards.value[currentIndex.value + offset];
+  const next = navigable.value[currentIndex.value + offset];
   if (next) show(next.id);
 }
 
@@ -121,9 +122,9 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
       :segments="stats.segments.value"
       :tabs="[]"
       active-filter=""
-      :zoom="zoom"
+      :zoom="ui.zoom"
       :show-filters="false"
-      @update:zoom="zoom = $event"
+      @update:zoom="ui.zoom = $event"
       @full-preview="backToGallery"
     />
     <PhotoViewer

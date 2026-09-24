@@ -5,12 +5,14 @@ import type { Participant, Pass } from "@/api/passes";
 import PersonRow from "@/components/PersonRow.vue";
 import SelectionPass from "@/components/SelectionPass.vue";
 import { galleryLocation, sameView, viewFromRoute, type GalleryView } from "@/router/views";
+import { useDecisionsStore } from "@/stores/decisions";
 import { useLibraryStore } from "@/stores/library";
 
 const props = defineProps<{ pass: Pass; expanded: boolean }>();
 defineEmits<{ toggle: [] }>();
 
 const library = useLibraryStore();
+const decisions = useDecisionsStore();
 const route = useRoute();
 const router = useRouter();
 
@@ -28,6 +30,12 @@ const resultsView = computed<GalleryView>(() => ({ kind: "results", passId: prop
 
 function isActive(view: GalleryView) {
   return sameView(viewFromRoute(route), view);
+}
+
+/** "decided / total" for the Participant being viewed; other Participants' progress stays hidden. */
+function progressOf(participant: Participant): string | undefined {
+  if (!isActive(participantView(participant))) return undefined;
+  return `${decisions.decidedCount(props.pass.id, participant.id)} / ${props.pass.photoCount}`;
 }
 
 function open(view: GalleryView) {
@@ -97,6 +105,7 @@ async function removeConfirmed() {
         v-else
         :name="person.name"
         :active="isActive(participantView(person))"
+        :count="progressOf(person)"
         @click="open(participantView(person))"
         @remove="confirmingRemoval = person"
       />
@@ -134,6 +143,7 @@ async function removeConfirmed() {
         <span class="material-symbols-outlined text-[13px] text-tertiary">group_work</span>
         <span class="truncate font-light">Together</span>
       </div>
+      <span v-if="progressOf(together)" class="text-[10px] text-primary-container">{{ progressOf(together) }}</span>
     </div>
     <div
       class="flex items-center justify-between py-1 px-1.5 rounded-md cursor-pointer transition-colors hover:bg-surface-hover hover:text-on-surface"

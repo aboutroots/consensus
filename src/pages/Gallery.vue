@@ -1,23 +1,28 @@
 <script setup lang="ts">
-import { nextTick, ref, toRef, watch } from "vue";
+import { computed, nextTick, toRef, watch } from "vue";
 import type { GalleryView } from "@/router/views";
 import { previewLocation } from "@/router/views";
 import { useRouter } from "vue-router";
 import GalleryControlStrip from "@/components/GalleryControlStrip.vue";
 import PhotoGrid from "@/components/PhotoGrid.vue";
 import { useDecisionStats } from "@/composables/useDecisionStats";
-import { usePhotoCards } from "@/composables/usePhotoCards";
+import { filterCards, usePhotoCards } from "@/composables/usePhotoCards";
 import { useUiStore } from "@/stores/ui";
 
 const props = defineProps<{ view: GalleryView }>();
 
 const router = useRouter();
-const zoom = ref<"sm" | "md" | "lg">("md");
-const activeFilter = ref("All");
 
 const cards = usePhotoCards(toRef(props, "view"));
 const stats = useDecisionStats(cards);
 const ui = useUiStore();
+
+const visibleCards = computed(() => filterCards(cards.value, ui.filter));
+const activeTab = computed(() => ui.filter.charAt(0).toUpperCase() + ui.filter.slice(1));
+
+function selectTab(label: string) {
+  ui.filter = label.toLowerCase() as typeof ui.filter;
+}
 
 /** Scrolls to and focuses the Photo last shown in the viewer, once its card is rendered. */
 watch(
@@ -36,7 +41,7 @@ function openPhoto(photoId: number) {
 }
 
 function openFullPreview() {
-  const first = cards.value[0];
+  const first = visibleCards.value[0];
   if (first) openPhoto(first.id);
 }
 </script>
@@ -49,15 +54,18 @@ function openFullPreview() {
       :chips="stats.chips.value"
       :segments="stats.segments.value"
       :tabs="stats.tabs.value"
-      :active-filter="activeFilter"
-      :zoom="zoom"
-      @update:active-filter="activeFilter = $event"
-      @update:zoom="zoom = $event"
+      :active-filter="activeTab"
+      :zoom="ui.zoom"
+      @update:active-filter="selectTab"
+      @update:zoom="ui.zoom = $event"
       @full-preview="openFullPreview"
     />
 
     <div class="w-full px-space-lg py-4 pb-16">
-      <PhotoGrid :zoom="zoom" :photos="cards" @open="openPhoto" />
+      <PhotoGrid :zoom="ui.zoom" :photos="visibleCards" @open="openPhoto" />
+      <p v-if="cards.length && !visibleCards.length" class="py-16 text-center text-[12px] text-outline">
+        No {{ ui.filter }} photos here.
+      </p>
     </div>
   </div>
 </template>

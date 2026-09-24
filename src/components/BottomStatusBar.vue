@@ -23,14 +23,16 @@ const status = computed(() => {
     </div>
     <div class="flex items-center gap-3 shrink-0 text-[11px] text-outline font-light">
       <div class="flex items-center gap-1">
-        <span class="text-on-surface-variant">← / →</span><span>Browse</span>
+        <span class="text-on-surface-variant">← / →</span><span>Step</span>
       </div>
       <span class="text-outline-variant">•</span>
       <ShortcutHint key-label="1" label="Keep" tone="kept" />
       <span class="text-outline-variant">•</span>
       <ShortcutHint key-label="2" label="Reject" tone="rejected" />
       <span class="text-outline-variant">•</span>
-      <ShortcutHint key-label="Space" label="Full preview" tone="toggle" />
+      <ShortcutHint key-label="0" label="Clear" tone="toggle" />
+      <span class="text-outline-variant">•</span>
+      <ShortcutHint key-label="Esc" label="Grid" tone="toggle" />
     </div>
   </div>
 </template>
