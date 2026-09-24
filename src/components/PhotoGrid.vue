@@ -6,7 +6,8 @@ import PhotoCard from "@/components/PhotoCard.vue";
 const props = defineProps<{
   zoom: "sm" | "md" | "lg";
   photos: {
-    src: string;
+    id: number;
+    src?: string;
     alt: string;
     filename: string;
     index: string;
@@ -27,7 +28,7 @@ const gridClass = computed(() => gridClasses[props.zoom]);
   <div class="grid" :class="gridClass">
     <PhotoCard
       v-for="photo in photos"
-      :key="photo.filename"
+      :key="photo.id"
       :src="photo.src"
       :alt="photo.alt"
       :filename="photo.filename"

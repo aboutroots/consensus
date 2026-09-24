@@ -3,29 +3,21 @@ import { createMemoryHistory, createRouter } from "vue-router";
 const routes = [
   {
     path: "/",
-    redirect: "/gallery",
-    children: [
-      {
-        path: "gallery",
-        name: "gallery",
-        component: () => import("@/pages/Gallery.vue"),
-      },
-      {
-        path: "preview",
-        name: "preview",
-        component: () => import("@/pages/Preview.vue"),
-      },
-      {
-        path: "home",
-        name: "home",
-        component: () => import("@/pages/home.vue"),
-      },
-      {
-        path: "settings",
-        name: "settings",
-        component: () => import("@/pages/settings.vue"),
-      },
-    ],
+    name: "start",
+    component: () => import("@/pages/Start.vue"),
+  },
+  {
+    path: "/collections/:collectionId",
+    name: "negatives",
+    component: () => import("@/pages/Gallery.vue"),
+    props: (route: { params: { collectionId: string } }) => ({
+      collectionId: Number(route.params.collectionId),
+    }),
+  },
+  {
+    path: "/preview",
+    name: "preview",
+    component: () => import("@/pages/Preview.vue"),
   },
 ];
 

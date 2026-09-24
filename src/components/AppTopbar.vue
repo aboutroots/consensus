@@ -12,11 +12,7 @@ withDefaults(
   {
     title: "Consensus",
     badge: "Open Settings",
-    breadcrumbs: () => [
-      "Vacation Finland 2026",
-      "Pass 1 — First Cull",
-      "Micha",
-    ],
+    breadcrumbs: () => [],
   },
 );
 </script>

@@ -1,27 +1,19 @@
 <script setup lang="ts">
+import { computed } from "vue";
+import { useRoute, useRouter } from "vue-router";
 import CollectionItem from "@/components/CollectionItem.vue";
-import PersonRow from "@/components/PersonRow.vue";
-import SelectionPass from "@/components/SelectionPass.vue";
+import { useOpenFolder } from "@/composables/useOpenFolder";
+import { useLibraryStore } from "@/stores/library";
 
-const activePass = {
-  title: "Pass 1 — First Cull",
-  statusLabel: "In Progress",
-};
+const library = useLibraryStore();
+const route = useRoute();
+const router = useRouter();
+const { openFolder, error } = useOpenFolder();
 
-const people = [
-  { name: "Micha", dotColor: "primary" as const, count: "84 / 100", selected: true },
-  { name: "Edytka", dotColor: "secondary" as const, count: "100", selected: false },
-];
+const activeCollectionId = computed(() => Number(route.params.collectionId) || null);
 
-const draftPass = {
-  title: "Pass 2 — Fine Selection",
-  statusLabel: "Draft",
-};
-
-const otherCollections = [{ name: "Kyoto Autumn 2025", count: 620 }];
-
-function removePerson(name: string) {
-  console.debug(`Remove ${name} from Pass 1`);
+function showNegatives(collectionId: number) {
+  router.push({ name: "negatives", params: { collectionId } });
 }
 </script>
 
@@ -42,58 +34,25 @@ function removePerson(name: string) {
     </div>
 
     <div class="flex-1 overflow-y-auto p-2 text-[12px] space-y-3">
-      <CollectionItem name="Finland 2026" expanded badge="Active">
+      <CollectionItem
+        v-for="collection in library.collections"
+        :key="collection.id"
+        :name="collection.name"
+        :count="collection.photoCount"
+        :expanded="collection.id === activeCollectionId"
+        @select="showNegatives(collection.id)"
+      >
         <div
-          class="flex items-center justify-between py-1 px-2 rounded-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface cursor-pointer transition-colors"
+          class="flex items-center justify-between py-1 px-2 rounded-md cursor-pointer transition-colors hover:bg-surface-container-low hover:text-on-surface"
+          :class="route.name === 'negatives' ? 'bg-surface-container-low text-on-surface' : 'text-on-surface-variant'"
+          @click="showNegatives(collection.id)"
         >
           <div class="flex items-center gap-1.5 truncate">
             <span class="material-symbols-outlined text-[14px] text-outline">photo_library</span>
             <span class="truncate font-light">Original Negatives</span>
           </div>
-          <span class="text-[11px] text-outline font-light">1,000</span>
+          <span class="text-[11px] text-outline font-light">{{ collection.photoCount.toLocaleString() }}</span>
         </div>
-
-        <div class="space-y-1.5">
-          <SelectionPass v-bind="activePass" status-tone="active" expanded>
-            <PersonRow
-              v-for="person in people"
-              :key="person.name"
-              :name="person.name"
-              :dot-color="person.dotColor"
-              :count="person.count"
-              :selected="person.selected"
-              @remove="removePerson(person.name)"
-            />
-            <button
-              class="w-full flex items-center gap-1.5 py-1 px-1.5 text-[11px] text-outline hover:text-primary-container hover:bg-surface-container-low rounded transition-colors text-left"
-            >
-              <span class="material-symbols-outlined text-[13px]">person_add</span>
-              <span>+ Add Person</span>
-            </button>
-            <div class="h-[1px] bg-divider my-1" />
-            <div
-              class="flex items-center justify-between py-1 px-1.5 rounded-md text-on-surface-variant hover:bg-surface-hover hover:text-on-surface cursor-pointer transition-colors"
-            >
-              <div class="flex items-center gap-1.5 truncate">
-                <span class="material-symbols-outlined text-[13px] text-tertiary">group_work</span>
-                <span class="truncate font-light">Together</span>
-              </div>
-              <span class="text-[9px] uppercase tracking-wider text-outline">Review</span>
-            </div>
-            <div
-              class="flex items-center justify-between py-1 px-1.5 rounded-md text-on-surface-variant hover:bg-surface-hover hover:text-on-surface cursor-pointer transition-colors"
-            >
-              <div class="flex items-center gap-1.5 truncate">
-                <span class="material-symbols-outlined text-[13px] text-primary-container">flaky</span>
-                <span class="truncate font-light">Results</span>
-              </div>
-              <span class="text-[9px] uppercase tracking-wider text-outline">Reveal</span>
-            </div>
-          </SelectionPass>
-
-          <SelectionPass v-bind="draftPass" />
-        </div>
-
         <button
           class="w-full flex items-center justify-center gap-1.5 py-1.5 px-2 bg-surface-container-lowest hover:bg-surface-container border border-dashed border-outline-delicate hover:border-primary-container/40 rounded-lg text-on-surface-variant hover:text-on-surface text-[11px] transition-colors"
         >
@@ -101,22 +60,16 @@ function removePerson(name: string) {
           <span>+ Add Pass</span>
         </button>
       </CollectionItem>
-
-      <CollectionItem
-        v-for="collection in otherCollections"
-        :key="collection.name"
-        :name="collection.name"
-        :count="collection.count"
-      />
     </div>
-
     <div class="p-2 border-t border-panel-border bg-panel flex flex-col gap-1.5">
       <button
         class="w-full flex items-center justify-center gap-1.5 py-1.5 px-2 bg-surface-container-low hover:bg-surface-hover border border-outline-delicate rounded-lg text-on-surface text-[11px] transition-colors"
+        @click="openFolder"
       >
         <span class="material-symbols-outlined text-[14px] text-primary-container">add</span>
         <span class="font-medium">+ New Collection</span>
       </button>
+      <p v-if="error" class="px-2 text-[10px] text-secondary">{{ error }}</p>
     </div>
   </aside>
 </template>

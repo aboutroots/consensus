@@ -8,12 +8,15 @@ withDefaults(
   }>(),
   { expanded: false, badge: undefined, count: undefined },
 );
+
+defineEmits<{ select: [] }>();
 </script>
 
 <template>
   <div class="space-y-1" :class="{ 'pt-1': !expanded }">
     <div
       class="flex items-center justify-between py-1.5 px-2 rounded-lg cursor-pointer group transition-colors hover:bg-surface-container-low"
+      @click="$emit('select')"
       :class="expanded ? 'text-on-surface' : 'text-on-surface-variant hover:text-on-surface'"
     >
       <div class="flex items-center gap-1.5 truncate">

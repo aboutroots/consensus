@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { DecisionState } from "@/domain/decision";
 defineProps<{
-  src: string;
+  /** Thumbnail URL; a neutral placeholder is shown while it is missing. */
+  src?: string;
   alt: string;
   filename: string;
   index: string;
@@ -18,7 +19,11 @@ defineProps<{
       'border border-outline-delicate hover:border-primary-container/50 shadow-sm': status === 'undecided',
     }"
   >
+    <div v-if="!src" class="w-full h-full flex items-center justify-center text-outline-variant">
+      <span class="material-symbols-outlined text-[20px]">image</span>
+    </div>
     <img
+      v-else
       :src="src"
       :alt="alt"
       class="w-full h-full object-cover transition-transform duration-300"
