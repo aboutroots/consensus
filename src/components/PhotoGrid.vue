@@ -36,7 +36,11 @@ const gridClass = computed(() => gridClasses[props.zoom]);
       :filename="photo.filename"
       :index="photo.index"
       :status="photo.status"
+      :data-photo-id="photo.id"
+      tabindex="0"
+      class="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-container"
       @dblclick="$emit('open', photo.id)"
+      @keydown.enter="$emit('open', photo.id)"
     />
   </div>
 </template>

@@ -15,6 +15,7 @@ defineProps<{
   /** Short decision label shown over the image; hidden when absent. */
   statusLabel?: string;
   hints: { keys: string[]; label: string }[];
+  canDecide: boolean;
   currentId: number;
   photos: {
     id: number;
@@ -29,6 +30,7 @@ defineProps<{
 defineEmits<{
   keep: [];
   reject: [];
+  clear: [];
   previous: [];
   next: [];
   open: [photoId: number];
@@ -77,8 +79,10 @@ function toggleZoom() {
     <footer class="relative z-30 w-full flex flex-col items-center gap-2 pb-3 px-5 pointer-events-none">
       <ViewerActionBar
         :hints="hints"
+        :can-decide="canDecide"
         @keep="$emit('keep')"
         @reject="$emit('reject')"
+        @clear="$emit('clear')"
         @previous="$emit('previous')"
         @next="$emit('next')"
       />

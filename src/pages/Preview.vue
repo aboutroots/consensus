@@ -1,21 +1,28 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, toRef, watch } from "vue";
 import { useRouter } from "vue-router";
-import type { GalleryView } from "@/router/views";
-import { galleryLocation, previewLocation } from "@/router/views";
+import type { Verdict } from "@/api/decisions";
 import GalleryControlStrip from "@/components/GalleryControlStrip.vue";
 import PhotoViewer from "@/components/PhotoViewer.vue";
 import { useDecisionStats } from "@/composables/useDecisionStats";
 import { usePhotoCards } from "@/composables/usePhotoCards";
+import type { GalleryView } from "@/router/views";
+import { galleryLocation, previewLocation } from "@/router/views";
+import { useDecisionsStore } from "@/stores/decisions";
 import { useImagesStore } from "@/stores/images";
+import { useUiStore } from "@/stores/ui";
 
 const props = defineProps<{ view: GalleryView; photoId: number }>();
 
 /** How many cards the filmstrip shows around the current Photo. */
 const FILMSTRIP_SIZE = 9;
+/** Neighbours (relative positions) whose previews are fetched ahead of time. */
+const PRELOAD_OFFSETS = [1, 2, -1];
 
 const router = useRouter();
 const images = useImagesStore();
+const decisions = useDecisionsStore();
+const ui = useUiStore();
 const zoom = ref<"sm" | "md" | "lg">("md");
 
 const cards = usePhotoCards(toRef(props, "view"));
@@ -23,20 +30,46 @@ const stats = useDecisionStats(cards);
 
 const currentIndex = computed(() => cards.value.findIndex((card) => card.id === props.photoId));
 const current = computed(() => cards.value[currentIndex.value]);
+const canDecide = computed(() => props.view.kind === "participant");
 
 const filmstrip = computed(() => {
   const start = Math.max(0, Math.min(currentIndex.value - 4, cards.value.length - FILMSTRIP_SIZE));
   return cards.value.slice(start, start + FILMSTRIP_SIZE);
 });
 
-watch(() => props.photoId, (id) => images.loadMetadata(id), { immediate: true });
+const statusLabel = computed(() => {
+  const status = current.value?.status;
+  return status === "kept" ? "Kept" : status === "rejected" ? "Rejected" : undefined;
+});
 
-const hints = [
+watch(
+  () => props.photoId,
+  (id) => {
+    ui.lastPhotoId = id;
+    images.loadMetadata(id);
+  },
+  { immediate: true },
+);
+
+watch([currentIndex, () => images.urls], () => {
+  for (const offset of PRELOAD_OFFSETS) {
+    const neighbour = cards.value[currentIndex.value + offset];
+    const url = neighbour && images.urls[neighbour.id]?.preview;
+    if (url) new Image().src = url;
+  }
+});
+
+const hints = computed(() => [
   { keys: ["←", "→"], label: "Step" },
-  { keys: ["1"], label: "Keep" },
-  { keys: ["2"], label: "Reject" },
+  ...(canDecide.value
+    ? [
+        { keys: ["1"], label: "Keep" },
+        { keys: ["2"], label: "Reject" },
+        { keys: ["0"], label: "Clear" },
+      ]
+    : []),
   { keys: ["Esc"], label: "Grid" },
-];
+]);
 
 function show(photoId: number) {
   router.replace(previewLocation(props.view, photoId));
@@ -51,11 +84,28 @@ function backToGallery() {
   router.push(galleryLocation(props.view));
 }
 
+/** Records the verdict for the current Photo; Keep and Reject then move on to the next Photo. */
+async function decide(verdict: Verdict | null) {
+  if (props.view.kind !== "participant") return;
+  await decisions.decide(props.view.passId, props.view.participantId, props.photoId, verdict);
+  if (verdict) step(1);
+}
+
 function onKeydown(event: KeyboardEvent) {
   if (event.target instanceof HTMLInputElement) return;
-  if (event.key === "ArrowLeft") step(-1);
-  else if (event.key === "ArrowRight") step(1);
-  else if (event.key === "Escape") backToGallery();
+  const actions: Record<string, () => void> = {
+    ArrowLeft: () => step(-1),
+    ArrowRight: () => step(1),
+    " ": () => step(1),
+    Escape: backToGallery,
+    "1": () => decide("kept"),
+    "2": () => decide("rejected"),
+    "0": () => decide(null),
+  };
+  const action = actions[event.key];
+  if (!action) return;
+  event.preventDefault();
+  action();
 }
 
 onMounted(() => window.addEventListener("keydown", onKeydown));
@@ -81,8 +131,13 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
       :image-alt="current?.filename ?? ''"
       :metadata="images.metadata[photoId]"
       :hints="hints"
+      :can-decide="canDecide"
+      :status-label="statusLabel"
       :photos="filmstrip"
       :current-id="photoId"
+      @keep="decide('kept')"
+      @reject="decide('rejected')"
+      @clear="decide(null)"
       @previous="step(-1)"
       @next="step(1)"
       @open="show"
