@@ -1,10 +1,12 @@
 mod collections;
 mod db;
 mod images;
+mod passes;
 
 use collections::{Collection, Photo};
 use db::Db;
 use images::{PhotoImages, PhotoMetadata};
+use passes::{Participant, Pass};
 use std::path::{Path, PathBuf};
 use tauri::{Manager, State};
 use tokio::sync::Semaphore;
@@ -43,6 +45,41 @@ fn create_collection_from_folder(db: State<Db>, folder: String) -> CommandResult
 fn collection_photos(db: State<Db>, collection_id: i64) -> CommandResult<Vec<Photo>> {
     let conn = db.0.lock().unwrap();
     collections::photos(&conn, collection_id).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn list_passes(db: State<Db>) -> CommandResult<Vec<Pass>> {
+    passes::list(&db.0.lock().unwrap())
+}
+
+/// Creates a Pass in a Collection over `photo_ids`, or over all its Original Negatives when omitted.
+#[tauri::command]
+fn create_pass(db: State<Db>, collection_id: i64, photo_ids: Option<Vec<i64>>) -> CommandResult<Pass> {
+    let mut conn = db.0.lock().unwrap();
+    let photo_ids = match photo_ids {
+        Some(ids) => ids,
+        None => collections::photos(&conn, collection_id)
+            .map_err(|e| e.to_string())?
+            .into_iter()
+            .map(|photo| photo.id)
+            .collect(),
+    };
+    passes::create(&mut conn, collection_id, &photo_ids)
+}
+
+#[tauri::command]
+fn pass_photos(db: State<Db>, pass_id: i64) -> CommandResult<Vec<Photo>> {
+    passes::photos(&db.0.lock().unwrap(), pass_id).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn add_person(db: State<Db>, pass_id: i64, name: String) -> CommandResult<Participant> {
+    passes::add_person(&db.0.lock().unwrap(), pass_id, &name)
+}
+
+#[tauri::command]
+fn remove_person(db: State<Db>, participant_id: i64) -> CommandResult<()> {
+    passes::remove_person(&db.0.lock().unwrap(), participant_id)
 }
 
 fn photo_path(db: &Db, photo_id: i64) -> CommandResult<PathBuf> {
@@ -95,7 +132,12 @@ pub fn run() {
             create_collection_from_folder,
             collection_photos,
             photo_images,
-            photo_metadata
+            photo_metadata,
+            list_passes,
+            create_pass,
+            pass_photos,
+            add_person,
+            remove_person
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
