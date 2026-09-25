@@ -103,6 +103,23 @@ pub fn photos(conn: &Connection, collection_id: i64) -> rusqlite::Result<Vec<Pho
     rows.collect()
 }
 
+/// Renames a Collection; the new name is trimmed and must not be empty.
+pub fn rename(conn: &Connection, collection_id: i64, name: &str) -> Result<(), String> {
+    let name = name.trim();
+    if name.is_empty() {
+        return Err("A name is required".into());
+    }
+    conn.execute("UPDATE collections SET name = ?1 WHERE id = ?2", params![name, collection_id])
+        .map(|_| ())
+        .map_err(|e| e.to_string())
+}
+
+/// Deletes a Collection with its Passes, Participants and Decisions. Photo rows stay, so their ids
+/// (which name cached images) are never handed to other files; RAW files on disk are untouched.
+pub fn delete(conn: &Connection, collection_id: i64) -> rusqlite::Result<()> {
+    conn.execute("DELETE FROM collections WHERE id = ?1", params![collection_id]).map(|_| ())
+}
+
 /// Where on disk the RAW file of a Photo lives.
 pub fn photo_path(conn: &Connection, photo_id: i64) -> rusqlite::Result<PathBuf> {
     conn.query_row("SELECT path FROM photos WHERE id = ?1", params![photo_id], |row| {
@@ -145,6 +162,38 @@ mod tests {
         assert_eq!(photo_rows, 1);
         let counts: Vec<i64> = list(&conn).unwrap().iter().map(|c| c.photo_count).collect();
         assert_eq!(counts, [1, 1]);
+    }
+
+    #[test]
+    fn deleting_a_collection_removes_its_passes_and_decisions_but_not_its_photos() {
+        let mut conn = open_in_memory();
+        let collection = create(&mut conn, "Finland", &paths(&["A.RAF"])).unwrap();
+        let photo_ids: Vec<i64> = photos(&conn, collection.id).unwrap().iter().map(|p| p.id).collect();
+        let pass = crate::passes::create(&mut conn, collection.id, &photo_ids, None, None).unwrap();
+        let person = crate::passes::add_person(&conn, pass.id, "Micha").unwrap();
+        crate::decisions::set(&conn, person.id, photo_ids[0], Some(crate::decisions::Verdict::Kept)).unwrap();
+
+        delete(&conn, collection.id).unwrap();
+
+        let count = |table: &str| -> i64 {
+            conn.query_row(&format!("SELECT COUNT(*) FROM {table}"), [], |row| row.get(0)).unwrap()
+        };
+        assert_eq!(
+            [count("collections"), count("passes"), count("pass_participants"), count("decisions")],
+            [0, 0, 0, 0]
+        );
+        assert_eq!(count("photos"), 1);
+    }
+
+    #[test]
+    fn renaming_trims_and_refuses_blank_names() {
+        let mut conn = open_in_memory();
+        let collection = create(&mut conn, "Finland", &paths(&["A.RAF"])).unwrap();
+
+        assert!(rename(&conn, collection.id, "  ").is_err());
+        rename(&conn, collection.id, " Kyoto ").unwrap();
+
+        assert_eq!(list(&conn).unwrap()[0].name, "Kyoto");
     }
 
     #[test]

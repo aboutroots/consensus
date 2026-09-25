@@ -131,6 +131,11 @@ pub fn photos(conn: &Connection, pass_id: i64) -> rusqlite::Result<Vec<Photo>> {
     rows.collect()
 }
 
+/// Deletes a Pass with its Participants and Decisions.
+pub fn delete(conn: &Connection, pass_id: i64) -> rusqlite::Result<()> {
+    conn.execute("DELETE FROM passes WHERE id = ?1", params![pass_id]).map(|_| ())
+}
+
 /// Adds a Person to a Pass. The name is trimmed and must be non-empty, not "Together", and not
 /// already used in this Pass (ignoring case).
 pub fn add_person(conn: &Connection, pass_id: i64, name: &str) -> Result<Participant, String> {
@@ -230,6 +235,22 @@ mod tests {
         let pass = create(&mut conn, finland, &finland_photos, None, Some(kyoto_pass.id)).unwrap();
 
         assert_eq!(pass.participants.len(), 1);
+    }
+
+    #[test]
+    fn deleting_a_pass_leaves_the_other_passes_alone() {
+        let mut conn = open_in_memory();
+        let (collection_id, photo_ids) = collection(&mut conn, "Finland");
+        let first = create(&mut conn, collection_id, &photo_ids, None, None).unwrap();
+        let second = create(&mut conn, collection_id, &photo_ids, None, None).unwrap();
+        let person = add_person(&conn, first.id, "Micha").unwrap();
+        crate::decisions::set(&conn, person.id, photo_ids[0], Some(crate::decisions::Verdict::Kept)).unwrap();
+
+        delete(&conn, first.id).unwrap();
+
+        let remaining: Vec<i64> = list(&conn).unwrap().iter().map(|p| p.id).collect();
+        assert_eq!(remaining, [second.id]);
+        assert!(crate::decisions::of_pass(&conn, first.id).unwrap().is_empty());
     }
 
     #[test]

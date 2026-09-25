@@ -52,6 +52,22 @@ fn collection_photos(db: State<Db>, collection_id: i64) -> CommandResult<Vec<Pho
 }
 
 #[tauri::command]
+fn rename_collection(db: State<Db>, collection_id: i64, name: String) -> CommandResult<()> {
+    collections::rename(&db.0.lock().unwrap(), collection_id, &name)
+}
+
+/// Deletes a Collection with its Passes and Decisions; RAW files on disk are untouched.
+#[tauri::command]
+fn delete_collection(db: State<Db>, collection_id: i64) -> CommandResult<()> {
+    collections::delete(&db.0.lock().unwrap(), collection_id).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn delete_pass(db: State<Db>, pass_id: i64) -> CommandResult<()> {
+    passes::delete(&db.0.lock().unwrap(), pass_id).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
 fn list_passes(db: State<Db>) -> CommandResult<Vec<Pass>> {
     passes::list(&db.0.lock().unwrap())
 }
@@ -187,6 +203,9 @@ pub fn run() {
             remove_person,
             pass_decisions,
             set_decision,
+            rename_collection,
+            delete_collection,
+            delete_pass,
             export_photo
         ])
         .run(tauri::generate_context!())
