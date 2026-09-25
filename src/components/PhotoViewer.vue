@@ -2,11 +2,12 @@
 import type { PhotoMetadata } from "@/api/images";
 import type { PhotoCardData, VerdictMarker } from "@/composables/usePhotoCards";
 import VerdictMarkers from "@/components/VerdictMarkers.vue";
-import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import PhotoInfoPill from "@/components/PhotoInfoPill.vue";
 import CameraExifPill from "@/components/CameraExifPill.vue";
 import Filmstrip from "@/components/Filmstrip.vue";
 import StatusRibbon from "@/components/StatusRibbon.vue";
+import NavButton from "@/components/NavButton.vue";
 import ViewerActionBar from "@/components/ViewerActionBar.vue";
 
 const props = defineProps<{
@@ -98,14 +99,6 @@ function startDrag(event: MouseEvent) {
   window.addEventListener("mouseup", stop);
 }
 
-watch(
-  () => props.imageSrc,
-  () => {
-    scale.value = 1;
-    offset.value = { x: 0, y: 0 };
-  },
-);
-
 function onKeydown(event: KeyboardEvent) {
   if (event.key.toLowerCase() === "z" && !(event.target instanceof HTMLInputElement)) toggleZoom();
 }
@@ -115,70 +108,75 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
 </script>
 
 <template>
-  <section
-    class="relative w-full flex-1 min-h-0 overflow-hidden select-none bg-main flex flex-col justify-between"
-  >
-    <header class="relative z-30 w-full px-5 pt-4 flex items-start justify-between pointer-events-none">
-      <PhotoInfoPill
-        :zoom-label="scale === 1 ? 'Fit' : `${scale.toFixed(1)}×`"
-        :zoom-icon="scale === 1 ? 'fit_screen' : 'zoom_in'"
-        @toggle-zoom="toggleZoom"
-      />
+  <section class="relative w-full flex-1 min-h-0 select-none bg-main flex flex-col">
+    <div class="relative flex-1 min-h-0 overflow-hidden">
       <div
-        v-if="markers?.length"
-        class="pointer-events-auto bg-viewer-pill/85 backdrop-blur-md px-3 py-1.5 rounded-full border border-outline-delicate/60 shadow-lg"
+        ref="stage"
+        class="absolute inset-0 z-0 overflow-hidden bg-main"
+        :class="scale === 1 ? '' : dragging ? 'cursor-grabbing' : 'cursor-grab'"
+        @wheel="onWheel"
+        @mousedown="startDrag"
+        @dblclick="toggleZoom"
       >
-        <VerdictMarkers
-          :markers="markers"
-          labelled
-          :editable="markersEditable"
-          @cycle="$emit('cycle-verdict', $event)"
-        />
+        <div
+          class="w-full h-full flex items-center justify-center origin-top-left"
+          :class="dragging ? '' : 'transition-transform duration-100 ease-out'"
+          :style="{ transform }"
+        >
+          <img
+            v-if="imageSrc"
+            :src="imageSrc"
+            :alt="imageAlt"
+            class="max-w-full max-h-full object-contain pointer-events-none rounded-sm shadow-2xl shadow-black/60"
+          />
+        </div>
+        <div class="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_center,transparent_65%,rgba(21,20,23,0.65)_100%)]" />
+        <StatusRibbon v-if="statusLabel" :label="statusLabel" />
       </div>
-      <CameraExifPill
-        :camera="metadata?.camera"
-        :lens="metadata?.lens"
-        :focal-length="metadata?.focalLength"
-        :aperture="metadata?.aperture"
-        :shutter="metadata?.shutter"
-        :iso="metadata?.iso"
-      />
-    </header>
 
-    <div
-      ref="stage"
-      class="absolute inset-0 z-0 overflow-hidden bg-main"
-      :class="scale === 1 ? '' : dragging ? 'cursor-grabbing' : 'cursor-grab'"
-      @wheel="onWheel"
-      @mousedown="startDrag"
-      @dblclick="toggleZoom"
-    >
-      <div
-        class="w-full h-full flex items-center justify-center origin-top-left"
-        :class="dragging ? '' : 'transition-transform duration-100 ease-out'"
-        :style="{ transform }"
-      >
-        <img
-          v-if="imageSrc"
-          :src="imageSrc"
-          :alt="imageAlt"
-          class="max-w-full max-h-full object-contain pointer-events-none rounded-sm shadow-2xl shadow-black/60"
+      <header class="absolute top-0 inset-x-0 z-30 px-5 pt-4 flex items-start justify-between pointer-events-none">
+        <div class="flex items-center gap-1.5 pointer-events-auto">
+          <PhotoInfoPill
+            :zoom-label="scale === 1 ? 'Fit' : `${scale.toFixed(1)}×`"
+            :zoom-icon="scale === 1 ? 'fit_screen' : 'zoom_in'"
+            @toggle-zoom="toggleZoom"
+          />
+          <NavButton icon="chevron_left" title="Previous photo (←)" @click="$emit('previous')" />
+          <NavButton icon="chevron_right" title="Next photo (→)" @click="$emit('next')" />
+        </div>
+        <div
+          v-if="markers?.length"
+          class="pointer-events-auto bg-viewer-pill/85 backdrop-blur-md px-3 py-1.5 rounded-full border border-outline-delicate/60 shadow-lg"
+        >
+          <VerdictMarkers
+            :markers="markers"
+            labelled
+            :editable="markersEditable"
+            @cycle="$emit('cycle-verdict', $event)"
+          />
+        </div>
+        <CameraExifPill
+          :camera="metadata?.camera"
+          :lens="metadata?.lens"
+          :focal-length="metadata?.focalLength"
+          :aperture="metadata?.aperture"
+          :shutter="metadata?.shutter"
+          :iso="metadata?.iso"
+        />
+      </header>
+
+      <div class="absolute bottom-3 inset-x-0 z-30 flex justify-center pointer-events-none">
+        <ViewerActionBar
+          :hints="hints"
+          :can-decide="canDecide"
+          @keep="$emit('keep')"
+          @reject="$emit('reject')"
+          @clear="$emit('clear')"
         />
       </div>
-      <div class="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_center,transparent_65%,rgba(21,20,23,0.65)_100%)]" />
-      <StatusRibbon v-if="statusLabel" :label="statusLabel" />
     </div>
 
-    <footer class="relative z-30 w-full flex flex-col items-center gap-2 pb-3 px-5 pointer-events-none">
-      <ViewerActionBar
-        :hints="hints"
-        :can-decide="canDecide"
-        @keep="$emit('keep')"
-        @reject="$emit('reject')"
-        @clear="$emit('clear')"
-        @previous="$emit('previous')"
-        @next="$emit('next')"
-      />
+    <footer class="shrink-0 flex justify-center px-5 py-1.5 border-t border-divider bg-panel-strip">
       <Filmstrip :photos="photos" :current-id="currentId" @open="$emit('open', $event)" />
     </footer>
   </section>

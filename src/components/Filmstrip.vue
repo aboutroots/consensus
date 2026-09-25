@@ -12,7 +12,7 @@ defineEmits<{ open: [photoId: number] }>();
 
 <template>
   <div
-    class="pointer-events-auto w-full max-w-4xl bg-strip/85 backdrop-blur-md p-1.5 rounded-xl border border-outline-delicate/80 shadow-xl"
+    class="w-full max-w-4xl"
   >
     <div class="grid grid-cols-9 gap-1.5">
       <PhotoCard
