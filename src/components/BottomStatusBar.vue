@@ -26,7 +26,7 @@ const status = computed(() => {
 
 <template>
   <div
-    class="fixed bottom-0 right-0 z-40 h-8 bg-panel/95 backdrop-blur-md border-t border-divider px-space-lg flex items-center justify-between"
+    class="fixed bottom-0 right-0 z-40 h-8 bg-panel border-t border-divider px-space-lg flex items-center justify-between"
     :class="ui.sidebarCollapsed ? 'left-0' : 'left-80'"
   >
     <div class="flex items-center gap-space-md min-w-0 text-[14px] text-on-surface-variant font-normal">

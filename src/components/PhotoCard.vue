@@ -24,7 +24,7 @@ defineEmits<{ "cycle-verdict": [participantId: number] }>();
 
 <template>
   <div
-    class="group relative aspect-[3/2] bg-surface-container rounded-lg overflow-hidden cursor-pointer transition-all"
+    class="group relative aspect-[3/2] bg-surface-container rounded-lg overflow-hidden cursor-pointer"
     :class="{
       'outline-2 outline-offset-2 outline-on-surface': current,
       'outline-2 outline-offset-2 outline-tertiary': selected,
@@ -40,30 +40,30 @@ defineEmits<{ "cycle-verdict": [participantId: number] }>();
       v-else
       :src="src"
       :alt="alt"
-      class="w-full h-full object-cover transition-transform duration-300"
+      class="w-full h-full object-cover transition-transform duration-150 ease-out group-hover:will-change-transform"
       :class="status === 'rejected' ? 'grayscale contrast-90' : 'group-hover:scale-105'"
     />
 
     <div class="absolute top-1.5 inset-x-1.5 flex items-center justify-between gap-1">
       <span
         v-if="status === 'kept'"
-        class="shrink-0 px-2 py-0.5 rounded-full bg-kept-container/90 border border-primary-container/40 backdrop-blur-md text-primary text-[14px] font-medium flex items-center gap-1 shadow-sm"
+        class="shrink-0 px-2 py-0.5 rounded-full bg-kept-container/90 border border-primary-container/40 text-primary text-[14px] font-medium flex items-center gap-1 shadow-sm"
       >
         <span class="material-symbols-outlined text-[14px]">check</span>{{ index }}
       </span>
       <span
         v-else-if="status === 'rejected'"
-        class="shrink-0 px-2 py-0.5 rounded-full bg-rejected-container/90 border border-secondary/20 text-secondary text-[13px] flex items-center gap-1 backdrop-blur-sm font-normal"
+        class="shrink-0 px-2 py-0.5 rounded-full bg-rejected-container/90 border border-secondary/20 text-secondary text-[13px] flex items-center gap-1 font-normal"
       >
         <span class="material-symbols-outlined text-[13px]">close</span>{{ index }}
       </span>
       <span
         v-else
-        class="shrink-0 px-2 py-0.5 rounded-full bg-background/80 backdrop-blur-md text-[13px] text-on-surface-variant font-normal"
+        class="shrink-0 px-2 py-0.5 rounded-full bg-background/90 text-[13px] text-on-surface-variant font-normal"
       >{{ index }}</span>
       <div
         v-if="markers?.length"
-        class="min-w-0 overflow-hidden shrink px-1.5 py-1 rounded-full bg-background/75 backdrop-blur-md"
+        class="min-w-0 overflow-hidden shrink px-1.5 py-1 rounded-full bg-background/90"
       >
         <VerdictMarkers :markers="markers" :editable="markersEditable" @cycle="$emit('cycle-verdict', $event)" />
       </div>

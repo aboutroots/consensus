@@ -15,7 +15,7 @@ defineEmits<{
 
 <template>
   <div
-    class="flex items-center gap-1 px-1.5 py-1 bg-viewer-pill/95 backdrop-blur-md border border-outline-variant rounded-xl shadow-2xl text-[16px] text-on-surface"
+    class="flex items-center gap-1 px-1.5 py-1 bg-viewer-pill border border-outline-variant rounded-xl shadow-2xl text-[16px] text-on-surface"
   >
     <button class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg hover:bg-surface-hover" @click="$emit('select-all')">
       <span class="material-symbols-outlined text-[18px] text-outline">select_all</span>
