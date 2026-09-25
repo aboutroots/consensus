@@ -34,7 +34,7 @@ defineEmits<{ "cycle-verdict": [participantId: number] }>();
     }"
   >
     <div v-if="!src" class="w-full h-full flex items-center justify-center text-outline-variant">
-      <span class="material-symbols-outlined text-[20px]">image</span>
+      <span class="material-symbols-outlined text-[24px]">image</span>
     </div>
     <img
       v-else
@@ -44,33 +44,33 @@ defineEmits<{ "cycle-verdict": [participantId: number] }>();
       :class="status === 'rejected' ? 'grayscale contrast-90' : 'group-hover:scale-105'"
     />
 
-    <div class="absolute top-1.5 left-1.5 flex items-center gap-1">
+    <div class="absolute top-1.5 inset-x-1.5 flex items-center justify-between gap-1">
       <span
         v-if="status === 'kept'"
-        class="px-2 py-0.5 rounded-full bg-kept-container/90 border border-primary-container/40 backdrop-blur-md text-primary text-[12px] font-medium flex items-center gap-1 shadow-sm"
+        class="shrink-0 px-2 py-0.5 rounded-full bg-kept-container/90 border border-primary-container/40 backdrop-blur-md text-primary text-[14px] font-medium flex items-center gap-1 shadow-sm"
       >
-        <span class="material-symbols-outlined text-[12px]">check</span>{{ index }}
+        <span class="material-symbols-outlined text-[14px]">check</span>{{ index }}
       </span>
       <span
         v-else-if="status === 'rejected'"
-        class="px-2 py-0.5 rounded-full bg-rejected-container/90 border border-secondary/20 text-secondary text-[11px] flex items-center gap-1 backdrop-blur-sm font-normal"
+        class="shrink-0 px-2 py-0.5 rounded-full bg-rejected-container/90 border border-secondary/20 text-secondary text-[13px] flex items-center gap-1 backdrop-blur-sm font-normal"
       >
-        <span class="material-symbols-outlined text-[11px]">close</span>{{ index }}
+        <span class="material-symbols-outlined text-[13px]">close</span>{{ index }}
       </span>
       <span
         v-else
-        class="px-2 py-0.5 rounded-full bg-background/80 backdrop-blur-md text-[11px] text-on-surface-variant font-normal"
+        class="shrink-0 px-2 py-0.5 rounded-full bg-background/80 backdrop-blur-md text-[13px] text-on-surface-variant font-normal"
       >{{ index }}</span>
+      <div
+        v-if="markers?.length"
+        class="min-w-0 overflow-hidden shrink px-1.5 py-1 rounded-full bg-background/75 backdrop-blur-md"
+      >
+        <VerdictMarkers :markers="markers" :editable="markersEditable" @cycle="$emit('cycle-verdict', $event)" />
+      </div>
     </div>
 
     <div v-if="selected" class="absolute inset-0 bg-tertiary/15 pointer-events-none" />
 
-    <div
-      v-if="markers?.length"
-      class="absolute top-1.5 right-1.5 px-1.5 py-1 rounded-full bg-background/75 backdrop-blur-md"
-    >
-      <VerdictMarkers :markers="markers" :editable="markersEditable" @cycle="$emit('cycle-verdict', $event)" />
-    </div>
 
     <div
       class="absolute bottom-0 inset-x-0 p-2"
@@ -82,7 +82,7 @@ defineEmits<{ "cycle-verdict": [participantId: number] }>();
     >
       <span
         class="truncate block"
-        :class="status === 'rejected' ? 'text-[11px] text-outline' : 'text-[12px] text-on-surface font-normal'"
+        :class="status === 'rejected' ? 'text-[13px] text-outline' : 'text-[14px] text-on-surface font-normal'"
       >{{ filename }}</span>
     </div>
   </div>

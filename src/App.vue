@@ -50,7 +50,7 @@ const breadcrumbs = computed(() => {
 <template>
   <AppTopbar :breadcrumbs="breadcrumbs" />
   <AppSidebar v-if="!ui.sidebarCollapsed" />
-  <div :class="ui.sidebarCollapsed ? '' : 'pl-72'">
+  <div :class="ui.sidebarCollapsed ? '' : 'pl-80'">
     <main class="w-full pt-9 min-h-screen bg-main">
       <router-view />
     </main>

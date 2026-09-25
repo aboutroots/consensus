@@ -35,11 +35,11 @@ defineEmits<{
       class="w-4 h-4 rounded-full flex items-center justify-center"
       :class="active ? 'bg-background/25' : 'bg-surface-container-high'"
     >
-      <span class="material-symbols-outlined text-[12px]">{{ variant === "keep" ? "check" : "close" }}</span>
+      <span class="material-symbols-outlined text-[14px]">{{ variant === "keep" ? "check" : "close" }}</span>
     </span>
-    <span class="font-serif-display text-[15px] tracking-normal" :class="active ? 'font-medium' : 'font-normal'">{{ label }}</span>
+    <span class="font-serif-display text-[18px] tracking-normal" :class="active ? 'font-medium' : 'font-normal'">{{ label }}</span>
     <kbd
-      class="text-[11px] px-1.5 py-0.5 rounded-md font-body"
+      class="text-[13px] px-1.5 py-0.5 rounded-md font-body"
       :class="active ? 'bg-background/20' : 'bg-surface-container-low text-outline'"
     >{{ hotkey }}</kbd>
   </button>

@@ -7,7 +7,7 @@ defineProps<{
 </script>
 
 <template>
-  <div class="flex items-center gap-2 text-[13px]">
+  <div class="flex items-center gap-2 text-[16px]">
     <span class="text-on-surface font-medium">
       {{ reviewed.toLocaleString() }}
       <span class="font-normal text-on-surface-variant">of {{ total.toLocaleString() }} photos reviewed</span>

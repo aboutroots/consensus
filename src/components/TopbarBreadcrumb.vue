@@ -6,8 +6,8 @@ defineProps<{
 </script>
 
 <template>
-  <div class="flex items-center gap-1.5 text-on-surface-variant text-[13px] truncate font-normal">
-    <span v-if="icon" class="material-symbols-outlined text-[14px] text-primary-container/80">{{ icon }}</span>
+  <div class="flex items-center gap-1.5 text-on-surface-variant text-[16px] truncate font-normal">
+    <span v-if="icon" class="material-symbols-outlined text-[17px] text-primary-container/80">{{ icon }}</span>
     <template v-for="(crumb, index) in crumbs" :key="crumb">
       <span
         :class="{

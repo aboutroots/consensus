@@ -27,15 +27,15 @@ const status = computed(() => {
 <template>
   <div
     class="fixed bottom-0 right-0 z-40 h-8 bg-panel/95 backdrop-blur-md border-t border-divider px-space-lg flex items-center justify-between"
-    :class="ui.sidebarCollapsed ? 'left-0' : 'left-72'"
+    :class="ui.sidebarCollapsed ? 'left-0' : 'left-80'"
   >
-    <div class="flex items-center gap-space-md min-w-0 text-[12px] text-on-surface-variant font-normal">
+    <div class="flex items-center gap-space-md min-w-0 text-[14px] text-on-surface-variant font-normal">
       <div class="flex items-center gap-1.5">
         <span class="w-2 h-2 rounded-full" :class="busy ? 'bg-tertiary animate-pulse' : 'bg-primary-container/80'" />
         <span>{{ status }}</span>
       </div>
     </div>
-    <div class="flex items-center gap-3 shrink-0 text-[12px] text-outline font-normal">
+    <div class="flex items-center gap-3 shrink-0 text-[14px] text-outline font-normal">
       <div class="flex items-center gap-1">
         <span class="text-on-surface-variant">← / →</span><span>Step</span>
       </div>

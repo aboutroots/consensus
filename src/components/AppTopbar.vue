@@ -31,7 +31,7 @@ const ui = useUiStore();
         title="Show the sidebar"
         @click="ui.sidebarCollapsed = false"
       >
-        <span class="material-symbols-outlined text-[16px]">left_panel_open</span>
+        <span class="material-symbols-outlined text-[19px]">left_panel_open</span>
       </button>
       <TopbarBrand :title="title" :badge="badge" />
       <div class="h-3 w-[1px] bg-outline-variant" />

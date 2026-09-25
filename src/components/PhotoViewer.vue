@@ -21,7 +21,6 @@ const props = defineProps<{
   markers?: VerdictMarker[];
   /** Lets a click on a marker ask to change that Participant's verdict. */
   markersEditable?: boolean;
-  hints: { keys: string[]; label: string }[];
   canDecide: boolean;
   currentId: number;
   photos: PhotoCardData[];
@@ -166,10 +165,8 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
         />
       </header>
 
-      <div class="absolute bottom-3 left-5 z-30 pointer-events-none">
+      <div v-if="canDecide" class="absolute bottom-3 left-5 z-30 pointer-events-none">
         <ViewerActionBar
-          :hints="hints"
-          :can-decide="canDecide"
           :status="status"
           @keep="$emit('keep')"
           @reject="$emit('reject')"

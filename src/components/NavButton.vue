@@ -15,6 +15,6 @@ defineEmits<{
     :title="title"
     @click="$emit('click')"
   >
-    <span class="material-symbols-outlined text-[17px]">{{ icon }}</span>
+    <span class="material-symbols-outlined text-[20px]">{{ icon }}</span>
   </button>
 </template>

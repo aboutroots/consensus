@@ -51,25 +51,25 @@ async function addPass(collectionId: number) {
 
 <template>
   <aside
-    class="fixed left-0 top-9 bottom-0 bg-panel border-r border-outline-delicate flex flex-col z-40 w-72"
+    class="fixed left-0 top-9 bottom-0 bg-panel border-r border-outline-delicate flex flex-col z-40 w-80"
   >
     <div
       class="h-8 px-space-md flex items-center justify-between border-b border-panel-border text-on-surface-variant"
     >
       <div class="flex items-center gap-1.5">
-        <span class="material-symbols-outlined text-[14px] text-primary-container">folder_supervised</span>
-        <span class="text-[12px] uppercase tracking-widest text-outline font-medium">Collections</span>
+        <span class="material-symbols-outlined text-[17px] text-primary-container">folder_supervised</span>
+        <span class="text-[14px] uppercase tracking-widest text-outline font-medium">Collections</span>
       </div>
       <button
         class="flex items-center text-outline hover:text-on-surface transition-colors"
         title="Hide the sidebar"
         @click="ui.sidebarCollapsed = true"
       >
-        <span class="material-symbols-outlined text-[16px]">left_panel_close</span>
+        <span class="material-symbols-outlined text-[19px]">left_panel_close</span>
       </button>
     </div>
 
-    <div class="flex-1 overflow-y-auto p-2 text-[13px] space-y-3">
+    <div class="flex-1 overflow-y-auto p-2 text-[16px] space-y-3">
       <CollectionItem
         v-for="collection in library.collections"
         :key="collection.id"
@@ -87,10 +87,10 @@ async function addPass(collectionId: number) {
           @click="showNegatives(collection.id)"
         >
           <div class="flex items-center gap-1.5 truncate">
-            <span class="material-symbols-outlined text-[14px] text-outline">photo_library</span>
+            <span class="material-symbols-outlined text-[17px] text-outline">photo_library</span>
             <span class="truncate font-normal">Original Negatives</span>
           </div>
-          <span class="text-[12px] text-outline font-normal">{{ collection.photoCount.toLocaleString() }}</span>
+          <span class="text-[14px] text-outline font-normal">{{ collection.photoCount.toLocaleString() }}</span>
         </div>
         <div class="space-y-1.5">
           <SidebarPass
@@ -102,23 +102,23 @@ async function addPass(collectionId: number) {
           />
         </div>
         <button
-          class="w-full flex items-center justify-center gap-1.5 py-1.5 px-2 bg-surface-container-lowest hover:bg-surface-container border border-dashed border-outline-delicate hover:border-primary-container/40 rounded-lg text-on-surface-variant hover:text-on-surface text-[12px] transition-colors"
+          class="w-full flex items-center justify-center gap-1.5 py-1.5 px-2 bg-surface-container-lowest hover:bg-surface-container border border-dashed border-outline-delicate hover:border-primary-container/40 rounded-lg text-on-surface-variant hover:text-on-surface text-[14px] transition-colors"
           @click="addPass(collection.id)"
         >
-          <span class="material-symbols-outlined text-[13px] text-primary-container">add_circle</span>
+          <span class="material-symbols-outlined text-[16px] text-primary-container">add_circle</span>
           <span>+ Add Pass</span>
         </button>
       </CollectionItem>
     </div>
     <div class="p-2 border-t border-panel-border bg-panel flex flex-col gap-1.5">
       <button
-        class="w-full flex items-center justify-center gap-1.5 py-1.5 px-2 bg-surface-container-low hover:bg-surface-hover border border-outline-delicate rounded-lg text-on-surface text-[12px] transition-colors"
+        class="w-full flex items-center justify-center gap-1.5 py-1.5 px-2 bg-surface-container-low hover:bg-surface-hover border border-outline-delicate rounded-lg text-on-surface text-[14px] transition-colors"
         @click="openFolder"
       >
-        <span class="material-symbols-outlined text-[14px] text-primary-container">add</span>
+        <span class="material-symbols-outlined text-[17px] text-primary-container">add</span>
         <span class="font-medium">+ New Collection</span>
       </button>
-      <p v-if="error" class="px-2 text-[11px] text-secondary">{{ error }}</p>
+      <p v-if="error" class="px-2 text-[13px] text-secondary">{{ error }}</p>
     </div>
   </aside>
 </template>

@@ -10,11 +10,13 @@ defineEmits<{
 </script>
 
 <template>
-  <div class="flex items-center bg-surface-container-low p-0.5 rounded-full border border-surface-container-high gap-1">
+  <div
+    class="flex items-center min-w-0 overflow-x-auto bg-surface-container-low p-0.5 rounded-full border border-surface-container-high gap-1 [scrollbar-width:none]"
+  >
     <button
       v-for="tab in tabs"
       :key="tab.label"
-      class="px-3 py-1 rounded-full text-[12px] transition-all"
+      class="shrink-0 whitespace-nowrap px-3 py-1 rounded-full text-[14px] transition-all"
       :class="
         modelValue === tab.label
           ? 'bg-chip text-on-surface font-medium shadow-sm'

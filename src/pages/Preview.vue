@@ -59,18 +59,6 @@ watch([currentIndex, () => images.urls], () => {
   }
 });
 
-const hints = computed(() => [
-  { keys: ["←", "→"], label: "Step" },
-  ...(canDecide.value
-    ? [
-        { keys: ["1"], label: "Keep" },
-        { keys: ["2"], label: "Reject" },
-        { keys: ["0"], label: "Clear" },
-      ]
-    : []),
-  { keys: ["Esc"], label: "Grid" },
-]);
-
 function show(photoId: number) {
   router.replace(previewLocation(props.view, photoId));
 }
@@ -144,7 +132,6 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
       :image-src="images.urls[photoId]?.preview"
       :image-alt="current?.filename ?? ''"
       :metadata="images.metadata[photoId]"
-      :hints="hints"
       :can-decide="canDecide"
       :status="current?.status"
       :markers="current?.markers"

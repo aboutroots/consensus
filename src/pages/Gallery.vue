@@ -190,7 +190,7 @@ onBeforeUnmount(() => {
         @select="selection.click"
         @menu="openMenu"
       />
-      <p v-if="cards.length && !visibleCards.length" class="py-16 text-center text-[13px] text-outline">
+      <p v-if="cards.length && !visibleCards.length" class="py-16 text-center text-[16px] text-outline">
         No photos match {{ summary.activeLabel.value }}.
       </p>
     </div>
@@ -198,7 +198,7 @@ onBeforeUnmount(() => {
     <div
       v-if="view.kind === 'results'"
       class="fixed bottom-11 z-40 flex justify-center pointer-events-none"
-      :class="ui.sidebarCollapsed ? 'left-0 right-0' : 'left-72 right-0'"
+      :class="ui.sidebarCollapsed ? 'left-0 right-0' : 'left-80 right-0'"
     >
       <SelectionActionBar
         class="pointer-events-auto"
@@ -211,28 +211,28 @@ onBeforeUnmount(() => {
 
     <ContextMenu v-if="menu" :x="menu.x" :y="menu.y" @close="closeMenu">
       <form v-if="naming" class="px-3 py-2 space-y-1.5" @submit.prevent="createPassFromSelection">
-        <p class="text-[12px] text-on-surface-variant">
+        <p class="text-[14px] text-on-surface-variant">
           New pass with {{ selection.selected.value.size }} photo{{ selection.selected.value.size === 1 ? "" : "s" }}
         </p>
         <input
           ref="nameInput"
           v-model="passName"
-          class="w-full bg-surface-container border border-outline-delicate rounded px-1.5 py-0.5 text-[13px] text-on-surface outline-none focus:border-primary-container/60"
+          class="w-full bg-surface-container border border-outline-delicate rounded px-1.5 py-0.5 text-[16px] text-on-surface outline-none focus:border-primary-container/60"
         />
-        <p v-if="menuError" class="text-[11px] text-secondary">{{ menuError }}</p>
+        <p v-if="menuError" class="text-[13px] text-secondary">{{ menuError }}</p>
       </form>
       <template v-else>
         <button class="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-surface-hover text-left" @click="startNaming">
-          <span class="material-symbols-outlined text-[15px] text-primary-container">add_circle</span>
+          <span class="material-symbols-outlined text-[18px] text-primary-container">add_circle</span>
           Create new pass… ({{ selection.selected.value.size }})
         </button>
         <div class="h-[1px] bg-divider my-1" />
         <button class="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-surface-hover text-left" @click="exportSelection('raw')">
-          <span class="material-symbols-outlined text-[15px] text-tertiary">file_copy</span>
+          <span class="material-symbols-outlined text-[18px] text-tertiary">file_copy</span>
           Export RAW files…
         </button>
         <button class="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-surface-hover text-left" @click="exportSelection('jpg')">
-          <span class="material-symbols-outlined text-[15px] text-tertiary">image</span>
+          <span class="material-symbols-outlined text-[18px] text-tertiary">image</span>
           Export JPGs (max 5 MB)…
         </button>
       </template>

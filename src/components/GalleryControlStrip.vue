@@ -36,7 +36,7 @@ defineEmits<{
 
     <ProgressBar :segments="segments" />
 
-    <div class="flex items-center justify-between gap-space-md pt-0.5">
+    <div class="flex items-center justify-between gap-space-md pt-0.5 min-w-0">
       <FilterTabs
         v-if="!inViewer"
         :model-value="activeFilter"
