@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import logo from "@/assets/logo.png";
+
 withDefaults(
   defineProps<{
     title: string;
@@ -10,7 +12,7 @@ withDefaults(
 
 <template>
   <div class="flex items-center gap-1.5">
-    <span class="material-symbols-outlined text-[20px] text-primary font-normal">filter_vintage</span>
+    <img :src="logo" alt="" class="h-4 w-auto" />
     <span class="font-serif-display text-[19px] italic text-on-surface tracking-normal font-normal">{{ title }}</span>
     <span
       v-if="badge"
