@@ -28,9 +28,16 @@ pub struct Pass {
 }
 
 /// Creates a Pass in a Collection over `photo_ids` in the given order, together with its Together
-/// Participant. A missing or blank `name` becomes "Pass N". Fails if any Photo is not in the
-/// Collection.
-pub fn create(conn: &mut Connection, collection_id: i64, photo_ids: &[i64], name: Option<&str>) -> Result<Pass, String> {
+/// Participant. A missing or blank `name` becomes "Pass N". When `persons_from` names another Pass of
+/// the same Collection, its Persons join the new Pass under the same names (without their
+/// Decisions). Fails if any Photo is not in the Collection.
+pub fn create(
+    conn: &mut Connection,
+    collection_id: i64,
+    photo_ids: &[i64],
+    name: Option<&str>,
+    persons_from: Option<i64>,
+) -> Result<Pass, String> {
     let tx = conn.transaction().map_err(|e| e.to_string())?;
     let existing: i64 = tx
         .query_row("SELECT COUNT(*) FROM passes WHERE collection_id = ?1", params![collection_id], |r| r.get(0))
@@ -57,6 +64,15 @@ pub fn create(conn: &mut Connection, collection_id: i64, photo_ids: &[i64], name
                 return Err(format!("Photo {photo_id} is not in this collection"));
             }
         }
+    }
+    if let Some(source) = persons_from {
+        tx.execute(
+            "INSERT INTO pass_participants (pass_id, name)
+             SELECT ?1, pa.name FROM pass_participants pa JOIN passes p ON p.id = pa.pass_id
+             WHERE pa.pass_id = ?2 AND p.collection_id = ?3 AND pa.name != ?4 ORDER BY pa.id",
+            params![pass_id, source, collection_id, TOGETHER],
+        )
+        .map_err(|e| e.to_string())?;
     }
     tx.execute("INSERT INTO pass_participants (pass_id, name) VALUES (?1, ?2)", params![pass_id, TOGETHER])
         .map_err(|e| e.to_string())?;
@@ -175,9 +191,9 @@ mod tests {
         let mut conn = open_in_memory();
         let (collection_id, photo_ids) = collection(&mut conn, "Finland");
 
-        let first = create(&mut conn, collection_id, &photo_ids, None).unwrap();
-        let second = create(&mut conn, collection_id, &photo_ids[..1], Some("  ")).unwrap();
-        let named = create(&mut conn, collection_id, &photo_ids[..1], Some(" Finalists ")).unwrap();
+        let first = create(&mut conn, collection_id, &photo_ids, None, None).unwrap();
+        let second = create(&mut conn, collection_id, &photo_ids[..1], Some("  "), None).unwrap();
+        let named = create(&mut conn, collection_id, &photo_ids[..1], Some(" Finalists "), None).unwrap();
 
         assert_eq!((first.name.as_str(), first.photo_count), ("Pass 1", 3));
         assert_eq!((second.name.as_str(), second.photo_count), ("Pass 2", 1));
@@ -188,11 +204,40 @@ mod tests {
     }
 
     #[test]
+    fn a_pass_can_start_with_the_persons_of_another_pass() {
+        let mut conn = open_in_memory();
+        let (collection_id, photo_ids) = collection(&mut conn, "Finland");
+        let first = create(&mut conn, collection_id, &photo_ids, None, None).unwrap();
+        let micha = add_person(&conn, first.id, "Micha").unwrap();
+        add_person(&conn, first.id, "Edytka").unwrap();
+        crate::decisions::set(&conn, micha.id, photo_ids[0], Some(crate::decisions::Verdict::Kept)).unwrap();
+
+        let second = create(&mut conn, collection_id, &photo_ids[..1], None, Some(first.id)).unwrap();
+
+        let names: Vec<&str> = second.participants.iter().map(|p| p.name.as_str()).collect();
+        assert_eq!(names, ["Micha", "Edytka", TOGETHER]);
+        assert!(crate::decisions::of_pass(&conn, second.id).unwrap().is_empty());
+    }
+
+    #[test]
+    fn persons_are_not_copied_from_another_collection() {
+        let mut conn = open_in_memory();
+        let (finland, finland_photos) = collection(&mut conn, "Finland");
+        let (kyoto, kyoto_photos) = collection(&mut conn, "Kyoto");
+        let kyoto_pass = create(&mut conn, kyoto, &kyoto_photos, None, None).unwrap();
+        add_person(&conn, kyoto_pass.id, "Leon").unwrap();
+
+        let pass = create(&mut conn, finland, &finland_photos, None, Some(kyoto_pass.id)).unwrap();
+
+        assert_eq!(pass.participants.len(), 1);
+    }
+
+    #[test]
     fn pass_keeps_the_hand_picked_order() {
         let mut conn = open_in_memory();
         let (collection_id, photo_ids) = collection(&mut conn, "Finland");
 
-        let pass = create(&mut conn, collection_id, &[photo_ids[2], photo_ids[0]], None).unwrap();
+        let pass = create(&mut conn, collection_id, &[photo_ids[2], photo_ids[0]], None, None).unwrap();
 
         let filenames: Vec<String> = photos(&conn, pass.id).unwrap().into_iter().map(|p| p.filename).collect();
         assert_eq!(filenames, ["C.RAF", "A.RAF"]);
@@ -206,7 +251,7 @@ mod tests {
         let other = collections::create(&mut conn, "Other", &files).unwrap();
         let foreign = collections::photos(&conn, other.id).unwrap()[0].id;
 
-        assert!(create(&mut conn, finland, &[foreign], None).is_err());
+        assert!(create(&mut conn, finland, &[foreign], None, None).is_err());
         assert!(list(&conn).unwrap().is_empty());
     }
 
@@ -214,7 +259,7 @@ mod tests {
     fn person_names_must_be_present_unique_and_not_together() {
         let mut conn = open_in_memory();
         let (collection_id, photo_ids) = collection(&mut conn, "Finland");
-        let pass = create(&mut conn, collection_id, &photo_ids, None).unwrap();
+        let pass = create(&mut conn, collection_id, &photo_ids, None, None).unwrap();
 
         assert!(add_person(&conn, pass.id, "  ").is_err());
         assert!(add_person(&conn, pass.id, "together").is_err());
@@ -229,8 +274,8 @@ mod tests {
     fn removing_a_person_touches_only_their_pass() {
         let mut conn = open_in_memory();
         let (collection_id, photo_ids) = collection(&mut conn, "Finland");
-        let first = create(&mut conn, collection_id, &photo_ids, None).unwrap();
-        let second = create(&mut conn, collection_id, &photo_ids, None).unwrap();
+        let first = create(&mut conn, collection_id, &photo_ids, None, None).unwrap();
+        let second = create(&mut conn, collection_id, &photo_ids, None, None).unwrap();
         let in_first = add_person(&conn, first.id, "Micha").unwrap();
         add_person(&conn, second.id, "Micha").unwrap();
 
