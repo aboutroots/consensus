@@ -15,7 +15,11 @@ defineProps<{
   selected?: boolean;
   /** Other Participants' verdicts, drawn in the top-right corner. */
   markers?: VerdictMarker[];
+  /** Lets a click on a marker ask to change that Participant's verdict. */
+  markersEditable?: boolean;
 }>();
+
+defineEmits<{ "cycle-verdict": [participantId: number] }>();
 </script>
 
 <template>
@@ -65,7 +69,7 @@ defineProps<{
       v-if="markers?.length"
       class="absolute top-1.5 right-1.5 px-1.5 py-1 rounded-full bg-background/75 backdrop-blur-md"
     >
-      <VerdictMarkers :markers="markers" />
+      <VerdictMarkers :markers="markers" :editable="markersEditable" @cycle="$emit('cycle-verdict', $event)" />
     </div>
 
     <div

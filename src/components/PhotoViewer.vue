@@ -17,6 +17,8 @@ const props = defineProps<{
   statusLabel?: string;
   /** Other Participants' verdicts on the shown Photo, with names; hidden when empty. */
   markers?: VerdictMarker[];
+  /** Lets a click on a marker ask to change that Participant's verdict. */
+  markersEditable?: boolean;
   hints: { keys: string[]; label: string }[];
   canDecide: boolean;
   currentId: number;
@@ -30,6 +32,7 @@ defineEmits<{
   previous: [];
   next: [];
   open: [photoId: number];
+  "cycle-verdict": [participantId: number];
 }>();
 
 /** Largest magnification relative to the fitted image. */
@@ -125,7 +128,12 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
         v-if="markers?.length"
         class="pointer-events-auto bg-viewer-pill/85 backdrop-blur-md px-3 py-1.5 rounded-full border border-outline-delicate/60 shadow-lg"
       >
-        <VerdictMarkers :markers="markers" labelled />
+        <VerdictMarkers
+          :markers="markers"
+          labelled
+          :editable="markersEditable"
+          @cycle="$emit('cycle-verdict', $event)"
+        />
       </div>
       <CameraExifPill
         :camera="metadata?.camera"

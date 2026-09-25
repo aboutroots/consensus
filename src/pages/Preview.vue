@@ -95,6 +95,21 @@ async function decide(verdict: Verdict | null) {
   await decisions.decide(props.view.passId, props.view.participantId, props.photoId, verdict);
 }
 
+/**
+ * Changes a Participant's verdict from the Results markers. When the shown Photo then no longer
+ * matches the Results filter, the viewer moves to the next matching Photo (or the previous one, or
+ * back to the gallery when none is left).
+ */
+async function cycleVerdict(participantId: number) {
+  if (props.view.kind !== "results") return;
+  await decisions.cycle(props.view.passId, participantId, props.photoId);
+  const shown = current.value;
+  if (!shown || summary.apply([shown]).length > 0) return;
+  const next = navigable.value[currentIndex.value + 1] ?? navigable.value[currentIndex.value - 1];
+  if (next) show(next.id);
+  else backToGallery();
+}
+
 function onKeydown(event: KeyboardEvent) {
   if (event.target instanceof HTMLInputElement) return;
   const actions: Record<string, () => void> = {
@@ -138,6 +153,8 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
       :can-decide="canDecide"
       :status-label="statusLabel"
       :markers="current?.markers"
+      :markers-editable="view.kind === 'results'"
+      @cycle-verdict="cycleVerdict"
       :photos="filmstrip"
       :current-id="photoId"
       @keep="decide('kept')"

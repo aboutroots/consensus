@@ -12,6 +12,7 @@ import type { GalleryView } from "@/router/views";
 import { galleryLocation, previewLocation } from "@/router/views";
 import { open as pickFolder } from "@tauri-apps/plugin-dialog";
 import type { ExportFormat } from "@/api/exports";
+import { useDecisionsStore } from "@/stores/decisions";
 import { useExportsStore } from "@/stores/exports";
 import { useLibraryStore } from "@/stores/library";
 import { useUiStore } from "@/stores/ui";
@@ -22,6 +23,7 @@ const router = useRouter();
 const library = useLibraryStore();
 const ui = useUiStore();
 const exports = useExportsStore();
+const decisions = useDecisionsStore();
 
 const cards = usePhotoCards(toRef(props, "view"));
 const summary = useViewSummary(toRef(props, "view"), cards);
@@ -76,6 +78,11 @@ async function startNaming() {
   naming.value = true;
   await nextTick();
   nameInput.value?.select();
+}
+
+/** Changes a Participant's verdict from the Results markers. */
+function cycleVerdict(photoId: number, participantId: number) {
+  if (props.view.kind === "results") decisions.cycle(props.view.passId, participantId, photoId);
 }
 
 /** Opens the pass-naming form just above the action bar button that asked for it. */
@@ -149,6 +156,8 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
         :zoom="ui.zoom"
         :photos="visibleCards"
         :selected="selection.selected.value"
+        :markers-editable="view.kind === 'results'"
+        @cycle-verdict="cycleVerdict"
         @open="openPhoto"
         @select="selection.click"
         @menu="openMenu"

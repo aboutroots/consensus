@@ -5,18 +5,26 @@ defineProps<{
   markers: VerdictMarker[];
   /** Adds each Participant's name next to their mark. */
   labelled?: boolean;
+  /** Makes each mark a button that asks to change that Participant's verdict. */
+  editable?: boolean;
 }>();
+
+defineEmits<{ cycle: [participantId: number] }>();
 
 const verdictText = { kept: "kept", rejected: "rejected" } as const;
 </script>
 
 <template>
   <div class="flex items-center gap-1.5">
-    <span
+    <component
+      :is="editable ? 'button' : 'span'"
       v-for="marker in markers"
       :key="marker.participantId"
       class="flex items-center gap-1"
-      :title="`${marker.name}: ${marker.verdict ? verdictText[marker.verdict] : 'undecided'}`"
+      :class="editable ? 'rounded-full hover:ring-2 hover:ring-on-surface/40 cursor-pointer' : ''"
+      :title="`${marker.name}: ${marker.verdict ? verdictText[marker.verdict] : 'undecided'}${editable ? ' (click to change)' : ''}`"
+      @click.stop="editable && $emit('cycle', marker.participantId)"
+      @dblclick.stop
     >
       <span
         class="flex items-center justify-center w-3 h-3 rounded-full"
@@ -30,6 +38,6 @@ const verdictText = { kept: "kept", rejected: "rejected" } as const;
         </span>
       </span>
       <span v-if="labelled" class="text-[11px] text-on-surface-variant">{{ marker.name }}</span>
-    </span>
+    </component>
   </div>
 </template>

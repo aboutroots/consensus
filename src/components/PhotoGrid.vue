@@ -8,12 +8,15 @@ const props = defineProps<{
   photos: PhotoCardData[];
   /** Photo ids in the Selection. */
   selected?: Set<number>;
+  /** Lets clicks on markers change Participants' verdicts. */
+  markersEditable?: boolean;
 }>();
 
 defineEmits<{
   open: [photoId: number];
   select: [photoId: number, event: MouseEvent];
   menu: [photoId: number, event: MouseEvent];
+  "cycle-verdict": [photoId: number, participantId: number];
 }>();
 
 const gridClasses: Record<typeof props.zoom, string> = {
@@ -37,6 +40,8 @@ const gridClass = computed(() => gridClasses[props.zoom]);
       :status="photo.status"
       :markers="photo.markers"
       :selected="selected?.has(photo.id)"
+      :markers-editable="markersEditable"
+      @cycle-verdict="$emit('cycle-verdict', photo.id, $event)"
       :data-photo-id="photo.id"
       tabindex="0"
       class="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-container"

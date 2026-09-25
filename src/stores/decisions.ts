@@ -67,12 +67,19 @@ export const useDecisionsStore = defineStore("decisions", () => {
     return verdictsIn(view, photoId)[view.participantId] ?? "undecided";
   }
 
+  /** Moves a Participant's verdict on a Photo one step along Undecided, Kept, Rejected, Undecided. */
+  async function cycle(passId: number, participantId: number, photoId: number) {
+    const current = byPass.value[passId]?.[participantId]?.[photoId];
+    const next: Verdict | null = current === undefined ? "kept" : current === "kept" ? "rejected" : null;
+    await decide(passId, participantId, photoId, next);
+  }
+
   /** How many Photos a Participant has decided on. Only meant for showing that Participant's own progress. */
   function decidedCount(passId: number, participantId: number): number {
     return Object.keys(byPass.value[passId]?.[participantId] ?? {}).length;
   }
 
-  return { load, decide, verdictsIn, stateIn, decidedCount };
+  return { load, decide, cycle, verdictsIn, stateIn, decidedCount };
 });
 
 if (import.meta.hot) import.meta.hot.accept(acceptHMRUpdate(useDecisionsStore, import.meta.hot));
