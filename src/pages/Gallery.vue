@@ -4,6 +4,7 @@ import { useRouter } from "vue-router";
 import ContextMenu from "@/components/ContextMenu.vue";
 import GalleryControlStrip from "@/components/GalleryControlStrip.vue";
 import PhotoGrid from "@/components/PhotoGrid.vue";
+import SelectionActionBar from "@/components/SelectionActionBar.vue";
 import { usePhotoCards } from "@/composables/usePhotoCards";
 import { useSelection } from "@/composables/useSelection";
 import { useViewSummary } from "@/composables/useViewSummary";
@@ -77,6 +78,14 @@ async function startNaming() {
   nameInput.value?.select();
 }
 
+/** Opens the pass-naming form just above the action bar button that asked for it. */
+function nameFromBar(event: MouseEvent) {
+  const button = (event.currentTarget as HTMLElement).getBoundingClientRect();
+  menu.value = { x: button.left, y: button.top - 110 };
+  menuError.value = null;
+  startNaming();
+}
+
 /**
  * Creates a Pass holding exactly the selected Photos, in gallery order, and opens it. A Pass made
  * from within a Pass starts with the same Persons.
@@ -135,7 +144,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
       @switch-view="openFullPreview"
     />
 
-    <div class="w-full px-space-lg py-4 pb-16">
+    <div class="w-full px-space-lg py-4" :class="view.kind === 'results' ? 'pb-28' : 'pb-16'">
       <PhotoGrid
         :zoom="ui.zoom"
         :photos="visibleCards"
@@ -147,6 +156,20 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
       <p v-if="cards.length && !visibleCards.length" class="py-16 text-center text-[12px] text-outline">
         No photos match {{ summary.activeLabel.value }}.
       </p>
+    </div>
+
+    <div
+      v-if="view.kind === 'results'"
+      class="fixed bottom-11 z-40 flex justify-center pointer-events-none"
+      :class="ui.sidebarCollapsed ? 'left-0 right-0' : 'left-72 right-0'"
+    >
+      <SelectionActionBar
+        class="pointer-events-auto"
+        :selected-count="selection.selected.value.size"
+        @select-all="selection.selectAll"
+        @create-pass="nameFromBar"
+        @export="exportSelection"
+      />
     </div>
 
     <ContextMenu v-if="menu" :x="menu.x" :y="menu.y" @close="closeMenu">
