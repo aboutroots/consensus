@@ -30,3 +30,5 @@ dist-ssr
 
 # Local sample RAW files for manual testing
 demo_photos/
+# Local export experiments
+src-tauri/testexport/
