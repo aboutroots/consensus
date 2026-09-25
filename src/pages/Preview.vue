@@ -52,6 +52,17 @@ watch(currentIndex, (index) => {
   if (index === -1 && cards.value.length > 0) router.replace(galleryLocation(props.view));
 });
 
+/** The viewer needs images for the shown Photo, its neighbours and the filmstrip, in that order. */
+watch(
+  [() => props.photoId, filmstrip],
+  () => {
+    const neighbours = PRELOAD_OFFSETS.map((offset) => navigable.value[currentIndex.value + offset]?.id);
+    const ids = [props.photoId, ...neighbours, ...filmstrip.value.map((card) => card.id)];
+    images.want(ids.filter((id): id is number => id !== undefined));
+  },
+  { immediate: true },
+);
+
 watch([currentIndex, () => images.urls], () => {
   for (const offset of PRELOAD_OFFSETS) {
     const neighbour = navigable.value[currentIndex.value + offset];

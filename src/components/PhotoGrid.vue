@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { PhotoCardData } from "@/composables/usePhotoCards";
-import { computed } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { useImagesStore } from "@/stores/images";
 import PhotoCard from "@/components/PhotoCard.vue";
 
 const props = defineProps<{
@@ -26,10 +27,37 @@ const gridClasses: Record<typeof props.zoom, string> = {
 };
 
 const gridClass = computed(() => gridClasses[props.zoom]);
+
+/** How far outside the viewport a card may be and still get its thumbnail generated. */
+const PREFETCH_MARGIN = "800px 0px";
+
+const images = useImagesStore();
+const grid = ref<HTMLElement>();
+let observer: IntersectionObserver | undefined;
+
+/** Asks for thumbnails of cards near the viewport and gives up on those that moved away. */
+function onIntersection(entries: IntersectionObserverEntry[]) {
+  const idOf = (entry: IntersectionObserverEntry) => Number((entry.target as HTMLElement).dataset.photoId);
+  images.want(entries.filter((entry) => entry.isIntersecting).map(idOf));
+  images.unwant(entries.filter((entry) => !entry.isIntersecting).map(idOf));
+}
+
+async function observeCards() {
+  await nextTick();
+  observer?.disconnect();
+  grid.value?.querySelectorAll("[data-photo-id]").forEach((card) => observer?.observe(card));
+}
+
+onMounted(() => {
+  observer = new IntersectionObserver(onIntersection, { rootMargin: PREFETCH_MARGIN });
+  observeCards();
+});
+watch(() => props.photos.map((photo) => photo.id).join(), observeCards);
+onBeforeUnmount(() => observer?.disconnect());
 </script>
 
 <template>
-  <div class="grid" :class="gridClass">
+  <div ref="grid" class="grid" :class="gridClass">
     <PhotoCard
       v-for="photo in photos"
       :key="photo.id"

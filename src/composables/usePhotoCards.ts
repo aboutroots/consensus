@@ -34,7 +34,8 @@ export interface PhotoCardData {
 
 /**
  * Cards for the Photos a view shows, with Decision states as that view may show them. Loads the
- * list and the Pass Decisions, and requests images, as soon as the view is known.
+ * list and the Pass Decisions as soon as the view is known; images are requested by whoever
+ * displays the cards.
  */
 export function usePhotoCards(view: Ref<GalleryView>) {
   const library = useLibraryStore();
@@ -46,7 +47,6 @@ export function usePhotoCards(view: Ref<GalleryView>) {
     async (current) => {
       if (current.kind !== "negatives") decisions.load(current.passId);
       await library.loadPhotos(current);
-      images.request(library.photosOf(current).map((photo) => photo.id));
     },
     { immediate: true, deep: true },
   );
