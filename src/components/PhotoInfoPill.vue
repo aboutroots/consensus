@@ -12,7 +12,7 @@ defineEmits<{
 <template>
   <button
     class="pointer-events-auto flex items-center gap-1 bg-viewer-pill/90 backdrop-blur-md px-3 py-1.5 rounded-full border border-outline-variant/80 shadow-xl text-[11px] text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer"
-    title="Press Z to Toggle 100% Pixel Peep"
+    title="Toggle Fit / 2× (Z). Scroll to zoom, drag to pan."
     @click="$emit('toggle-zoom')"
   >
     <span class="material-symbols-outlined text-[13px] text-primary-container">{{ zoomIcon }}</span>
