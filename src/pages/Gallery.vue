@@ -77,12 +77,19 @@ async function startNaming() {
   nameInput.value?.select();
 }
 
-/** Creates a Pass holding exactly the selected Photos, in gallery order, and opens it. */
+/**
+ * Creates a Pass holding exactly the selected Photos, in gallery order, and opens it. A Pass made
+ * from within a Pass starts with the same Persons.
+ */
 async function createPassFromSelection() {
   const collection = library.collectionOf(props.view);
   if (!collection) return;
   try {
-    const pass = await library.createPass(collection.id, selection.ids(), passName.value);
+    const pass = await library.createPass(collection.id, {
+      photoIds: selection.ids(),
+      name: passName.value,
+      personsFrom: props.view.kind === "negatives" ? undefined : props.view.passId,
+    });
     closeMenu();
     const together = pass.participants.find((participant) => participant.isTogether);
     if (together) router.push(galleryLocation({ kind: "participant", passId: pass.id, participantId: together.id }));

@@ -23,10 +23,19 @@ export function listPasses(): Promise<Pass[]> {
 
 /**
  * Creates a Pass over `photoIds` in order, or over all Original Negatives when omitted. A missing
- * or blank name becomes "Pass N".
+ * or blank name becomes "Pass N"; `personsFrom` names a Pass of the same Collection whose Persons
+ * join the new one.
  */
-export function createPass(collectionId: number, photoIds?: number[], name?: string): Promise<Pass> {
-  return invoke("create_pass", { collectionId, photoIds: photoIds ?? null, name: name ?? null });
+export function createPass(
+  collectionId: number,
+  options: { photoIds?: number[]; name?: string; personsFrom?: number } = {},
+): Promise<Pass> {
+  return invoke("create_pass", {
+    collectionId,
+    photoIds: options.photoIds ?? null,
+    name: options.name ?? null,
+    personsFrom: options.personsFrom ?? null,
+  });
 }
 
 /** The input Photos of a Pass, in Pass order. */
