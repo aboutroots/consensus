@@ -154,13 +154,22 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
-            let data_dir = app.path().app_data_dir()?;
+            // CONSENSUS_DATA_DIR points the database and cache at another folder, e.g. to try things
+            // out without touching the real library.
+            let override_dir = std::env::var_os("CONSENSUS_DATA_DIR").map(PathBuf::from);
+            let data_dir = match &override_dir {
+                Some(dir) => dir.clone(),
+                None => app.path().app_data_dir()?,
+            };
             std::fs::create_dir_all(&data_dir)?;
             let conn = db::open(&data_dir.join("consensus.sqlite"))?;
             app.manage(Db(std::sync::Mutex::new(conn)));
             let parallel_decodes = std::thread::available_parallelism().map_or(4, |n| n.get());
             app.manage(ImageCache {
-                dir: app.path().app_cache_dir()?,
+                dir: match &override_dir {
+                    Some(dir) => dir.join("cache"),
+                    None => app.path().app_cache_dir()?,
+                },
                 decoding: Semaphore::new(parallel_decodes),
             });
             Ok(())
