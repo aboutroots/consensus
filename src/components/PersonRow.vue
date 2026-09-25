@@ -30,14 +30,14 @@ defineEmits<{
       />
       <span class="truncate" :class="active ? 'font-medium' : 'font-light'">{{ name }}</span>
     </div>
-    <div class="flex items-center gap-1.5">
+    <div class="flex items-center gap-1.5 h-4">
       <span v-if="count" class="text-[10px] group-hover:hidden" :class="active ? 'text-primary-container' : 'text-outline'">{{ count }}</span>
       <button
-        class="hidden group-hover:flex items-center justify-center text-outline hover:text-secondary transition-colors p-0.5 rounded hover:bg-rejected-container"
+        class="hidden group-hover:flex items-center justify-center text-outline hover:text-secondary transition-colors w-4 h-4 rounded hover:bg-rejected-container"
         :title="`Remove ${name} from this pass`"
         @click.stop="$emit('remove')"
       >
-        <span class="material-symbols-outlined text-[13px]">delete</span>
+        <span class="material-symbols-outlined text-[12px] leading-none">delete</span>
       </button>
     </div>
   </div>

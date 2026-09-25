@@ -71,21 +71,21 @@ function finishRenaming() {
         />
         <span v-else class="truncate" :class="expanded ? 'font-medium' : 'font-light'">{{ name }}</span>
       </div>
-      <div v-if="!renaming" class="flex items-center gap-1 shrink-0">
+      <div v-if="!renaming" class="flex items-center gap-1 shrink-0 h-4">
         <span v-if="count !== undefined" class="text-[11px] text-outline font-light group-hover:hidden">{{ count }}</span>
         <button
-          class="hidden group-hover:flex text-outline hover:text-on-surface p-0.5"
+          class="hidden group-hover:flex text-outline hover:text-on-surface w-4 h-4 items-center justify-center"
           title="Rename collection"
           @click.stop="startRenaming"
         >
-          <span class="material-symbols-outlined text-[13px]">edit</span>
+          <span class="material-symbols-outlined text-[12px] leading-none">edit</span>
         </button>
         <button
-          class="hidden group-hover:flex text-outline hover:text-secondary p-0.5"
+          class="hidden group-hover:flex text-outline hover:text-secondary w-4 h-4 items-center justify-center"
           title="Delete collection"
           @click.stop="confirmingDelete = true"
         >
-          <span class="material-symbols-outlined text-[13px]">delete</span>
+          <span class="material-symbols-outlined text-[12px] leading-none">delete</span>
         </button>
       </div>
     </div>

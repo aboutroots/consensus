@@ -31,13 +31,13 @@ const confirmingDelete = ref(false);
         <span class="material-symbols-outlined text-[14px] text-primary-container">tune</span>
         <span class="font-medium text-[12px] truncate">{{ title }}</span>
       </div>
-      <div class="flex items-center gap-1">
+      <div class="flex items-center gap-1 h-4">
         <button
-          class="hidden group-hover/header:flex text-outline hover:text-secondary p-0.5"
+          class="hidden group-hover/header:flex text-outline hover:text-secondary w-4 h-4 items-center justify-center"
           title="Delete pass"
           @click.stop="confirmingDelete = true"
         >
-          <span class="material-symbols-outlined text-[13px]">delete</span>
+          <span class="material-symbols-outlined text-[12px] leading-none">delete</span>
         </button>
         <span
           class="text-[9px] text-primary-container bg-primary-container/15 px-1.5 py-0.5 rounded-full font-medium border border-primary-container/20"
