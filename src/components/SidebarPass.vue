@@ -72,6 +72,14 @@ async function submitPerson() {
 
 const confirmingRemoval = ref<Participant | null>(null);
 
+/** Deletes this Pass; if it was on screen, shows its Collection's Original Negatives instead. */
+async function deletePass() {
+  const collectionId = props.pass.collectionId;
+  const wasShown = isActivePass.value;
+  await library.deletePass(props.pass.id);
+  if (wasShown) open({ kind: "negatives", collectionId });
+}
+
 async function removeConfirmed() {
   const person = confirmingRemoval.value;
   if (!person) return;
@@ -89,6 +97,7 @@ async function removeConfirmed() {
     :status-tone="isActivePass ? 'active' : 'draft'"
     :expanded="expanded"
     @toggle="$emit('toggle')"
+    @delete="deletePass"
   >
     <template v-for="person in persons" :key="person.id">
       <div

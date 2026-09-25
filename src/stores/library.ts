@@ -35,6 +35,23 @@ export const useLibraryStore = defineStore("library", () => {
     return pass;
   }
 
+  async function renameCollection(collectionId: number, name: string) {
+    await collectionsApi.renameCollection(collectionId, name);
+    const collection = collectionById(collectionId);
+    if (collection) collection.name = name.trim();
+  }
+
+  async function deleteCollection(collectionId: number) {
+    await collectionsApi.deleteCollection(collectionId);
+    collections.value = collections.value.filter((collection) => collection.id !== collectionId);
+    passes.value = passes.value.filter((pass) => pass.collectionId !== collectionId);
+  }
+
+  async function deletePass(passId: number) {
+    await passesApi.deletePass(passId);
+    passes.value = passes.value.filter((pass) => pass.id !== passId);
+  }
+
   async function addPerson(passId: number, name: string): Promise<Participant> {
     const person = await passesApi.addPerson(passId, name);
     const pass = passById(passId);
@@ -93,6 +110,9 @@ export const useLibraryStore = defineStore("library", () => {
     load,
     createCollectionFromFolder,
     createPass,
+    renameCollection,
+    deleteCollection,
+    deletePass,
     addPerson,
     removePerson,
     loadPhotos,

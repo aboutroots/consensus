@@ -20,6 +20,19 @@ const activePassId = computed(() => (view.value && view.value.kind !== "negative
 
 /** Passes the user expanded or collapsed by hand; the active Pass is expanded unless collapsed here. */
 const toggled = reactive(new Map<number, boolean>());
+/** Collections the user expanded or collapsed by hand; same rule as for Passes. */
+const toggledCollections = reactive(new Map<number, boolean>());
+
+function isCollectionExpanded(collectionId: number) {
+  return toggledCollections.get(collectionId) ?? collectionId === activeCollectionId.value;
+}
+
+/** Deletes a Collection; if it was on screen, the start page picks what to show next. */
+async function deleteCollection(collectionId: number) {
+  const wasShown = collectionId === activeCollectionId.value;
+  await library.deleteCollection(collectionId);
+  if (wasShown) router.push({ name: "start" });
+}
 
 function isExpanded(passId: number) {
   return toggled.get(passId) ?? passId === activePassId.value;
@@ -62,8 +75,11 @@ async function addPass(collectionId: number) {
         :key="collection.id"
         :name="collection.name"
         :count="collection.photoCount"
-        :expanded="collection.id === activeCollectionId"
+        :expanded="isCollectionExpanded(collection.id)"
+        @toggle="toggledCollections.set(collection.id, !isCollectionExpanded(collection.id))"
         @select="showNegatives(collection.id)"
+        @rename="library.renameCollection(collection.id, $event)"
+        @delete="deleteCollection(collection.id)"
       >
         <div
           class="flex items-center justify-between py-1 px-2 rounded-md cursor-pointer transition-colors hover:bg-surface-container-low hover:text-on-surface"

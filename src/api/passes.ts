@@ -38,6 +38,11 @@ export function createPass(
   });
 }
 
+/** Deletes a Pass with its Participants and Decisions. */
+export function deletePass(passId: number): Promise<void> {
+  return invoke("delete_pass", { passId });
+}
+
 /** The input Photos of a Pass, in Pass order. */
 export function passPhotos(passId: number): Promise<Photo[]> {
   return invoke("pass_photos", { passId });
