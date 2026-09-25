@@ -38,11 +38,6 @@ const filmstrip = computed(() => {
   return navigable.value.slice(start, start + FILMSTRIP_SIZE);
 });
 
-const statusLabel = computed(() => {
-  const status = current.value?.status;
-  return status === "kept" ? "Kept" : status === "rejected" ? "Rejected" : undefined;
-});
-
 watch(
   () => props.photoId,
   (id) => {
@@ -151,7 +146,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
       :metadata="images.metadata[photoId]"
       :hints="hints"
       :can-decide="canDecide"
-      :status-label="statusLabel"
+      :status="current?.status"
       :markers="current?.markers"
       :markers-editable="view.kind === 'results'"
       @cycle-verdict="cycleVerdict"

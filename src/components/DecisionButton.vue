@@ -4,9 +4,11 @@ withDefaults(
     label: string;
     hotkey: string;
     variant?: "keep" | "reject";
+    /** Whether the shown Photo currently has this verdict; the button is then filled. */
+    active?: boolean;
     title?: string;
   }>(),
-  { variant: "keep", title: undefined },
+  { variant: "keep", active: false, title: undefined },
 );
 
 defineEmits<{
@@ -16,27 +18,29 @@ defineEmits<{
 
 <template>
   <button
-    v-if="variant === 'keep'"
-    class="group relative flex items-center gap-2 h-9 px-5 bg-primary-container hover:bg-primary rounded-xl shadow-md shadow-primary-container/15 transition-all active:scale-95 font-medium border border-primary/50"
+    class="group relative flex items-center gap-2 h-9 px-4 rounded-xl border transition-all active:scale-95"
+    :class="
+      variant === 'keep'
+        ? active
+          ? 'bg-primary-container hover:bg-primary border-primary/50 shadow-md shadow-primary-container/15 text-on-primary'
+          : 'bg-reject-bg border-reject-border text-on-surface-variant hover:border-primary-container/60 hover:text-primary'
+        : active
+          ? 'bg-reject border-reject-border-hover shadow-md shadow-reject/20 text-background'
+          : 'bg-reject-bg border-reject-border text-on-surface-variant hover:border-reject-border-hover hover:text-reject-text-hover'
+    "
     :title="title"
     @click="$emit('click')"
   >
-    <div class="w-4 h-4 rounded-full bg-on-primary flex items-center justify-center">
-      <span class="material-symbols-outlined text-[12px] text-primary-container">check</span>
-    </div>
-    <span class="font-serif-display text-[15px] tracking-normal text-on-primary font-medium">{{ label }}</span>
-    <kbd class="text-[10px] bg-on-primary/20 px-1.5 py-0.5 rounded-md text-on-primary font-body font-semibold">{{ hotkey }}</kbd>
-  </button>
-  <button
-    v-else
-    class="group relative flex items-center gap-2 h-9 px-4 bg-reject-bg hover:bg-reject-bg-hover text-on-surface-variant hover:text-reject-text-hover border border-reject-border hover:border-reject-border-hover rounded-xl transition-all active:scale-95 shadow-sm"
-    :title="title"
-    @click="$emit('click')"
-  >
-    <div class="w-4 h-4 rounded-full bg-secondary-container flex items-center justify-center group-hover:bg-reject transition-colors">
-      <span class="material-symbols-outlined text-[12px] text-on-secondary-container group-hover:text-secondary-container">close</span>
-    </div>
-    <span class="font-serif-display text-[15px] tracking-normal font-normal">{{ label }}</span>
-    <kbd class="text-[10px] bg-surface-container-low px-1.5 py-0.5 rounded-md text-outline group-hover:text-on-surface transition-colors font-body">{{ hotkey }}</kbd>
+    <span
+      class="w-4 h-4 rounded-full flex items-center justify-center"
+      :class="active ? 'bg-background/25' : 'bg-surface-container-high'"
+    >
+      <span class="material-symbols-outlined text-[12px]">{{ variant === "keep" ? "check" : "close" }}</span>
+    </span>
+    <span class="font-serif-display text-[15px] tracking-normal" :class="active ? 'font-medium' : 'font-normal'">{{ label }}</span>
+    <kbd
+      class="text-[10px] px-1.5 py-0.5 rounded-md font-body"
+      :class="active ? 'bg-background/20' : 'bg-surface-container-low text-outline'"
+    >{{ hotkey }}</kbd>
   </button>
 </template>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { PhotoMetadata } from "@/api/images";
 import type { PhotoCardData, VerdictMarker } from "@/composables/usePhotoCards";
+import type { DecisionState } from "@/domain/decision";
 import VerdictMarkers from "@/components/VerdictMarkers.vue";
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import PhotoInfoPill from "@/components/PhotoInfoPill.vue";
@@ -14,8 +15,8 @@ const props = defineProps<{
   imageSrc?: string;
   imageAlt: string;
   metadata?: PhotoMetadata;
-  /** Short decision label shown over the image; hidden when absent. */
-  statusLabel?: string;
+  /** The viewing Participant's state on the shown Photo; drives the label over the image and the buttons. */
+  status?: DecisionState;
   /** Other Participants' verdicts on the shown Photo, with names; hidden when empty. */
   markers?: VerdictMarker[];
   /** Lets a click on a marker ask to change that Participant's verdict. */
@@ -131,7 +132,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
           />
         </div>
         <div class="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_center,transparent_65%,rgba(21,20,23,0.65)_100%)]" />
-        <StatusRibbon v-if="statusLabel" :label="statusLabel" />
+        <StatusRibbon v-if="status && status !== 'undecided'" :verdict="status" />
       </div>
 
       <header class="absolute top-0 inset-x-0 z-30 px-5 pt-4 flex items-start justify-between pointer-events-none">
@@ -169,6 +170,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
         <ViewerActionBar
           :hints="hints"
           :can-decide="canDecide"
+          :status="status"
           @keep="$emit('keep')"
           @reject="$emit('reject')"
           @clear="$emit('clear')"
