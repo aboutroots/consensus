@@ -122,6 +122,28 @@ async function exportSelection(format: ExportFormat) {
   if (typeof folder === "string") await exports.start(photoIds, folder, format);
 }
 
+/** Accumulated Ctrl+wheel distance needed to change the grid size by one step (~1.5 notches). */
+const ZOOM_WHEEL_THRESHOLD = 150;
+/** Pause after a size change during which further wheel movement is ignored. */
+const ZOOM_WHEEL_COOLDOWN_MS = 250;
+const GRID_SIZES = ["sm", "md", "lg"] as const;
+
+let wheelDistance = 0;
+let wheelBlockedUntil = 0;
+
+/** Ctrl+wheel (or a touchpad pinch) steps the grid size; plain wheel keeps scrolling. */
+function onWheel(event: WheelEvent) {
+  if (!event.ctrlKey) return;
+  event.preventDefault();
+  if (event.timeStamp < wheelBlockedUntil) return;
+  wheelDistance += event.deltaY;
+  if (Math.abs(wheelDistance) < ZOOM_WHEEL_THRESHOLD) return;
+  const index = GRID_SIZES.indexOf(ui.zoom) + (wheelDistance < 0 ? 1 : -1);
+  ui.zoom = GRID_SIZES[Math.max(0, Math.min(GRID_SIZES.length - 1, index))];
+  wheelDistance = 0;
+  wheelBlockedUntil = event.timeStamp + ZOOM_WHEEL_COOLDOWN_MS;
+}
+
 function onKeydown(event: KeyboardEvent) {
   if (event.target instanceof HTMLInputElement || menu.value) return;
   if (event.key === "a" && (event.ctrlKey || event.metaKey)) {
@@ -132,8 +154,14 @@ function onKeydown(event: KeyboardEvent) {
   }
 }
 
-onMounted(() => window.addEventListener("keydown", onKeydown));
-onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
+onMounted(() => {
+  window.addEventListener("keydown", onKeydown);
+  window.addEventListener("wheel", onWheel, { passive: false });
+});
+onBeforeUnmount(() => {
+  window.removeEventListener("keydown", onKeydown);
+  window.removeEventListener("wheel", onWheel);
+});
 </script>
 
 <template>
