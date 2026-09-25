@@ -40,8 +40,8 @@ defineEmits<{ "cycle-verdict": [participantId: number] }>();
       v-else
       :src="src"
       :alt="alt"
-      class="w-full h-full object-cover transition-transform duration-150 ease-out group-hover:will-change-transform"
-      :class="status === 'rejected' ? 'grayscale contrast-90' : 'group-hover:scale-105'"
+      class="w-full h-full object-cover"
+      :class="{ 'grayscale contrast-90': status === 'rejected' }"
     />
 
     <div class="absolute top-1.5 inset-x-1.5 flex items-center justify-between gap-1">
