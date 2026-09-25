@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, toRef, watch } from "vue";
 import { useRouter } from "vue-router";
 import type { Verdict } from "@/api/decisions";
 import GalleryControlStrip from "@/components/GalleryControlStrip.vue";
+import EdgeToggle from "@/components/EdgeToggle.vue";
 import PhotoViewer from "@/components/PhotoViewer.vue";
 import { usePhotoCards } from "@/composables/usePhotoCards";
 import { useViewSummary } from "@/composables/useViewSummary";
@@ -115,8 +116,16 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
 </script>
 
 <template>
-  <div class="flex flex-col w-full h-[calc(100vh-2.25rem-2rem)]">
+  <div class="relative flex flex-col w-full h-[calc(100vh-2.25rem-2rem)]">
+    <EdgeToggle
+      v-if="ui.viewerStripHidden"
+      class="absolute top-1.5 left-1/2 -translate-x-1/2 z-40"
+      direction="down"
+      title="Show the stats bar"
+      @click="ui.viewerStripHidden = false"
+    />
     <GalleryControlStrip
+      v-else
       :reviewed="summary.reviewed.value"
       :total="summary.total.value"
       :chips="summary.chips.value"
@@ -127,6 +136,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
       in-viewer
       @update:zoom="ui.zoom = $event"
       @switch-view="backToGallery"
+      @hide="ui.viewerStripHidden = true"
     />
     <PhotoViewer
       :image-src="images.urls[photoId]?.preview"
@@ -137,6 +147,9 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
       :markers="current?.markers"
       :markers-editable="view.kind === 'results'"
       @cycle-verdict="cycleVerdict"
+      :filmstrip-hidden="ui.filmstripHidden"
+      :top-inset="ui.viewerStripHidden"
+      @toggle-filmstrip="ui.filmstripHidden = !ui.filmstripHidden"
       :photos="filmstrip"
       :current-id="photoId"
       @keep="decide('kept')"

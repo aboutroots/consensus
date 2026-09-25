@@ -36,9 +36,13 @@ export const useUiStore = defineStore("ui", () => {
   /** Full path of the last route inside a Collection, to reopen on start. */
   const lastRoute = restore<string | null>("lastRoute", null);
   const sidebarCollapsed = restore<boolean>("sidebarCollapsed", false);
+  /** Viewer only: the stats strip above the photo is hidden. */
+  const viewerStripHidden = restore<boolean>("viewerStripHidden", false);
+  /** Viewer only: the filmstrip below the photo is hidden. */
+  const filmstripHidden = restore<boolean>("filmstripHidden", false);
 
   watch(
-    [lastPhotoId, filter, zoom, resultsFilter, lastRoute, sidebarCollapsed],
+    [lastPhotoId, filter, zoom, resultsFilter, lastRoute, sidebarCollapsed, viewerStripHidden, filmstripHidden],
     () => {
       const state = {
         lastPhotoId: lastPhotoId.value,
@@ -47,6 +51,8 @@ export const useUiStore = defineStore("ui", () => {
         resultsFilter: resultsFilter.value,
         lastRoute: lastRoute.value,
         sidebarCollapsed: sidebarCollapsed.value,
+        viewerStripHidden: viewerStripHidden.value,
+        filmstripHidden: filmstripHidden.value,
       };
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -57,7 +63,16 @@ export const useUiStore = defineStore("ui", () => {
     { deep: true },
   );
 
-  return { lastPhotoId, filter, zoom, resultsFilter, lastRoute, sidebarCollapsed };
+  return {
+    lastPhotoId,
+    filter,
+    zoom,
+    resultsFilter,
+    lastRoute,
+    sidebarCollapsed,
+    viewerStripHidden,
+    filmstripHidden,
+  };
 });
 
 if (import.meta.hot) import.meta.hot.accept(acceptHMRUpdate(useUiStore, import.meta.hot));

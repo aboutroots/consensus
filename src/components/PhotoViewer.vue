@@ -8,6 +8,7 @@ import PhotoInfoPill from "@/components/PhotoInfoPill.vue";
 import CameraExifPill from "@/components/CameraExifPill.vue";
 import Filmstrip from "@/components/Filmstrip.vue";
 import StatusRibbon from "@/components/StatusRibbon.vue";
+import EdgeToggle from "@/components/EdgeToggle.vue";
 import NavButton from "@/components/NavButton.vue";
 import ViewerActionBar from "@/components/ViewerActionBar.vue";
 
@@ -21,6 +22,10 @@ const props = defineProps<{
   markers?: VerdictMarker[];
   /** Lets a click on a marker ask to change that Participant's verdict. */
   markersEditable?: boolean;
+  /** Hides the filmstrip, leaving a small arrow to bring it back. */
+  filmstripHidden?: boolean;
+  /** Leaves room at the top edge for a control placed over the viewer (e.g. a "show bar" arrow). */
+  topInset?: boolean;
   canDecide: boolean;
   currentId: number;
   photos: PhotoCardData[];
@@ -34,6 +39,7 @@ defineEmits<{
   next: [];
   open: [photoId: number];
   "cycle-verdict": [participantId: number];
+  "toggle-filmstrip": [];
 }>();
 
 /** Largest magnification relative to the fitted image. */
@@ -134,7 +140,10 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
         <StatusRibbon v-if="status && status !== 'undecided'" :verdict="status" />
       </div>
 
-      <header class="absolute top-0 inset-x-0 z-30 px-5 pt-4 flex items-start justify-between pointer-events-none">
+      <header
+        class="absolute top-0 inset-x-0 z-30 px-5 flex items-start justify-between pointer-events-none"
+        :class="topInset ? 'pt-9' : 'pt-4'"
+      >
         <div class="flex items-center gap-1.5 pointer-events-auto">
           <PhotoInfoPill
             :zoom-label="scale === 1 ? 'Fit' : `${scale.toFixed(1)}×`"
@@ -175,8 +184,21 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
       </div>
     </div>
 
-    <footer class="shrink-0 flex justify-center px-5 py-1.5 border-t border-divider bg-panel-strip">
+    <footer v-if="!filmstripHidden" class="relative shrink-0 flex justify-center px-5 py-1.5 border-t border-divider bg-panel-strip">
+      <EdgeToggle
+        class="absolute -top-2.5 left-1/2 -translate-x-1/2"
+        direction="down"
+        title="Hide the filmstrip"
+        @click="$emit('toggle-filmstrip')"
+      />
       <Filmstrip :photos="photos" :current-id="currentId" @open="$emit('open', $event)" />
     </footer>
+    <EdgeToggle
+      v-else
+      class="absolute bottom-1.5 left-1/2 -translate-x-1/2 z-30"
+      direction="up"
+      title="Show the filmstrip"
+      @click="$emit('toggle-filmstrip')"
+    />
   </section>
 </template>

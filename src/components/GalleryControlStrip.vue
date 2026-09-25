@@ -2,6 +2,7 @@
 import FilterTabs from "@/components/FilterTabs.vue";
 import ProgressBar from "@/components/ProgressBar.vue";
 import StatsSummary from "@/components/StatsSummary.vue";
+import EdgeToggle from "@/components/EdgeToggle.vue";
 import ZoomToggle from "@/components/ZoomToggle.vue";
 
 withDefaults(
@@ -23,6 +24,8 @@ defineEmits<{
   "update:activeFilter": [value: string];
   "update:zoom": [value: "sm" | "md" | "lg"];
   "switch-view": [];
+  /** Viewer only: asks to hide the strip. */
+  hide: [];
 }>();
 </script>
 
@@ -51,6 +54,7 @@ defineEmits<{
           @update:model-value="$emit('update:zoom', $event)"
           @switch-view="$emit('switch-view')"
         />
+        <EdgeToggle v-if="inViewer" direction="up" title="Hide this bar" @click="$emit('hide')" />
       </div>
     </div>
   </div>
