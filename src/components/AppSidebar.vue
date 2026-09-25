@@ -6,8 +6,10 @@ import SidebarPass from "@/components/SidebarPass.vue";
 import { useOpenFolder } from "@/composables/useOpenFolder";
 import { galleryLocation, viewFromRoute } from "@/router/views";
 import { useLibraryStore } from "@/stores/library";
+import { useUiStore } from "@/stores/ui";
 
 const library = useLibraryStore();
+const ui = useUiStore();
 const route = useRoute();
 const router = useRouter();
 const { openFolder, error } = useOpenFolder();
@@ -45,8 +47,12 @@ async function addPass(collectionId: number) {
         <span class="material-symbols-outlined text-[14px] text-primary-container">folder_supervised</span>
         <span class="text-[11px] uppercase tracking-widest text-outline font-medium">Collections</span>
       </div>
-      <button class="flex items-center text-outline hover:text-on-surface transition-colors" title="Collapse all">
-        <span class="material-symbols-outlined text-[14px]">unfold_less</span>
+      <button
+        class="flex items-center text-outline hover:text-on-surface transition-colors"
+        title="Hide the sidebar"
+        @click="ui.sidebarCollapsed = true"
+      >
+        <span class="material-symbols-outlined text-[16px]">left_panel_close</span>
       </button>
     </div>
 

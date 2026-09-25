@@ -3,9 +3,11 @@ import { computed } from "vue";
 import ShortcutHint from "@/components/ShortcutHint.vue";
 import { useExportsStore } from "@/stores/exports";
 import { useImagesStore } from "@/stores/images";
+import { useUiStore } from "@/stores/ui";
 
 const images = useImagesStore();
 const exports = useExportsStore();
+const ui = useUiStore();
 
 const busy = computed(() => Boolean(images.progress || (exports.run && !exports.run.finished)));
 
@@ -24,7 +26,8 @@ const status = computed(() => {
 
 <template>
   <div
-    class="fixed bottom-0 right-0 z-40 h-8 bg-panel/95 backdrop-blur-md border-t border-divider px-space-lg flex items-center justify-between left-72"
+    class="fixed bottom-0 right-0 z-40 h-8 bg-panel/95 backdrop-blur-md border-t border-divider px-space-lg flex items-center justify-between"
+    :class="ui.sidebarCollapsed ? 'left-0' : 'left-72'"
   >
     <div class="flex items-center gap-space-md min-w-0 text-[11px] text-on-surface-variant font-light">
       <div class="flex items-center gap-1.5">
