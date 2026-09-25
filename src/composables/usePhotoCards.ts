@@ -1,7 +1,7 @@
 import { computed, watch, type Ref } from "vue";
 import type { Verdict } from "@/api/decisions";
 import type { DecisionState } from "@/domain/decision";
-import { participantColor } from "@/domain/participants";
+import { participantInitials } from "@/domain/participants";
 import type { Verdicts } from "@/domain/results";
 import type { GalleryView } from "@/router/views";
 import type { PhotoFilter } from "@/stores/ui";
@@ -9,11 +9,11 @@ import { useDecisionsStore } from "@/stores/decisions";
 import { useImagesStore } from "@/stores/images";
 import { useLibraryStore } from "@/stores/library";
 
-/** One Participant's verdict shown on a card, in that Participant's colour. */
+/** One Participant's verdict shown on a card, labelled with their initials. */
 export interface VerdictMarker {
   participantId: number;
   name: string;
-  colorClass: string;
+  initials: string;
   verdict?: Verdict;
 }
 
@@ -61,6 +61,11 @@ export function usePhotoCards(view: Ref<GalleryView>) {
     return viewer?.isTogether ? participants.filter((p) => !p.isTogether) : [];
   });
 
+  const initials = computed(() => {
+    const current = view.value;
+    return participantInitials(current.kind === "negatives" ? [] : (library.passById(current.passId)?.participants ?? []));
+  });
+
   return computed<PhotoCardData[]>(() =>
     library.photosOf(view.value).map((photo, position) => {
       const verdicts = decisions.verdictsIn(view.value, photo.id);
@@ -76,7 +81,7 @@ export function usePhotoCards(view: Ref<GalleryView>) {
         markers: participants.map((participant) => ({
           participantId: participant.id,
           name: participant.name,
-          colorClass: participantColor(participant, library.passById(participant.passId)?.participants ?? []),
+          initials: initials.value.get(participant.id) ?? "?",
           verdict: verdicts[participant.id],
         })),
       };
