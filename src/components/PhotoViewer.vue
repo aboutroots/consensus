@@ -165,7 +165,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
         />
       </header>
 
-      <div class="absolute bottom-3 inset-x-0 z-30 flex justify-center pointer-events-none">
+      <div class="absolute bottom-3 left-5 z-30 pointer-events-none">
         <ViewerActionBar
           :hints="hints"
           :can-decide="canDecide"
