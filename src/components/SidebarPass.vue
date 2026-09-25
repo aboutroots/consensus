@@ -102,7 +102,7 @@ async function removeConfirmed() {
     <template v-for="person in persons" :key="person.id">
       <div
         v-if="confirmingRemoval?.id === person.id"
-        class="py-1 px-1.5 rounded-md bg-rejected-container/60 text-[11px] text-on-surface space-y-1"
+        class="py-1 px-1.5 rounded-md bg-rejected-container/60 text-[12px] text-on-surface space-y-1"
       >
         <p>Remove {{ person.name }} and their decisions in this pass?</p>
         <div class="flex gap-2">
@@ -125,15 +125,15 @@ async function removeConfirmed() {
         ref="nameInput"
         v-model="newName"
         placeholder="Name"
-        class="w-full bg-surface-container border border-outline-delicate rounded px-1.5 py-0.5 text-[11px] text-on-surface outline-none focus:border-primary-container/60"
+        class="w-full bg-surface-container border border-outline-delicate rounded px-1.5 py-0.5 text-[12px] text-on-surface outline-none focus:border-primary-container/60"
         @keydown.esc="stopAdding"
         @blur="!newName && stopAdding()"
       />
-      <p v-if="error" class="text-[10px] text-secondary">{{ error }}</p>
+      <p v-if="error" class="text-[11px] text-secondary">{{ error }}</p>
     </form>
     <button
       v-else
-      class="w-full flex items-center gap-1.5 py-1 px-1.5 text-[11px] text-outline hover:text-primary-container hover:bg-surface-container-low rounded transition-colors text-left"
+      class="w-full flex items-center gap-1.5 py-1 px-1.5 text-[12px] text-outline hover:text-primary-container hover:bg-surface-container-low rounded transition-colors text-left"
       @click="startAdding"
     >
       <span class="material-symbols-outlined text-[13px]">person_add</span>
@@ -150,9 +150,9 @@ async function removeConfirmed() {
     >
       <div class="flex items-center gap-1.5 truncate">
         <span class="material-symbols-outlined text-[13px] text-tertiary">group_work</span>
-        <span class="truncate font-light">Together</span>
+        <span class="truncate font-normal">Together</span>
       </div>
-      <span v-if="progressOf(together)" class="text-[10px] text-primary-container">{{ progressOf(together) }}</span>
+      <span v-if="progressOf(together)" class="text-[11px] text-primary-container">{{ progressOf(together) }}</span>
     </div>
     <div
       class="flex items-center justify-between py-1 px-1.5 rounded-md cursor-pointer transition-colors hover:bg-surface-hover hover:text-on-surface"
@@ -161,7 +161,7 @@ async function removeConfirmed() {
     >
       <div class="flex items-center gap-1.5 truncate">
         <span class="material-symbols-outlined text-[13px] text-primary-container">flaky</span>
-        <span class="truncate font-light">Results</span>
+        <span class="truncate font-normal">Results</span>
       </div>
     </div>
   </SelectionPass>

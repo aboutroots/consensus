@@ -20,12 +20,12 @@ const pillClasses: Record<string, string> = {
   <div class="flex items-center gap-1.5">
     <kbd
       v-if="tone === 'neutral'"
-      class="px-1.5 py-0.5 rounded bg-surface-container border border-outline-delicate text-on-surface-variant text-[11px] font-light"
+      class="px-1.5 py-0.5 rounded bg-surface-container border border-outline-delicate text-on-surface-variant text-[12px] font-normal"
     >{{ keyLabel }}</kbd>
     <span
       v-else
-      :class="['px-1.5 py-0.5 text-[11px]', pillClasses[tone]]"
+      :class="['px-1.5 py-0.5 text-[12px]', pillClasses[tone]]"
     >{{ keyLabel }}</span>
-    <span class="text-on-surface-variant text-[11px] font-light">{{ label }}</span>
+    <span class="text-on-surface-variant text-[12px] font-normal">{{ label }}</span>
   </div>
 </template>

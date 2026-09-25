@@ -190,7 +190,7 @@ onBeforeUnmount(() => {
         @select="selection.click"
         @menu="openMenu"
       />
-      <p v-if="cards.length && !visibleCards.length" class="py-16 text-center text-[12px] text-outline">
+      <p v-if="cards.length && !visibleCards.length" class="py-16 text-center text-[13px] text-outline">
         No photos match {{ summary.activeLabel.value }}.
       </p>
     </div>
@@ -211,15 +211,15 @@ onBeforeUnmount(() => {
 
     <ContextMenu v-if="menu" :x="menu.x" :y="menu.y" @close="closeMenu">
       <form v-if="naming" class="px-3 py-2 space-y-1.5" @submit.prevent="createPassFromSelection">
-        <p class="text-[11px] text-on-surface-variant">
+        <p class="text-[12px] text-on-surface-variant">
           New pass with {{ selection.selected.value.size }} photo{{ selection.selected.value.size === 1 ? "" : "s" }}
         </p>
         <input
           ref="nameInput"
           v-model="passName"
-          class="w-full bg-surface-container border border-outline-delicate rounded px-1.5 py-0.5 text-[12px] text-on-surface outline-none focus:border-primary-container/60"
+          class="w-full bg-surface-container border border-outline-delicate rounded px-1.5 py-0.5 text-[13px] text-on-surface outline-none focus:border-primary-container/60"
         />
-        <p v-if="menuError" class="text-[10px] text-secondary">{{ menuError }}</p>
+        <p v-if="menuError" class="text-[11px] text-secondary">{{ menuError }}</p>
       </form>
       <template v-else>
         <button class="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-surface-hover text-left" @click="startNaming">

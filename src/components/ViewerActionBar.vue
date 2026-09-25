@@ -41,11 +41,11 @@ defineEmits<{
       />
       <NavButton icon="backspace" title="Clear decision (0)" @click="$emit('clear')" />
     </div>
-    <div class="flex items-center gap-2 text-[11px] text-outline">
+    <div class="flex items-center gap-2 text-[12px] text-outline">
       <template v-for="(hint, index) in hints" :key="hint.label">
         <span v-if="index > 0">•</span>
         <span class="flex items-center gap-1">
-          <kbd v-for="key in hint.keys" :key="key" class="bg-surface-container px-1 py-0.2 rounded text-on-surface-variant text-[10px]">{{ key }}</kbd>
+          <kbd v-for="key in hint.keys" :key="key" class="bg-surface-container px-1 py-0.2 rounded text-on-surface-variant text-[11px]">{{ key }}</kbd>
           {{ hint.label }}
         </span>
       </template>

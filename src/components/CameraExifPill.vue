@@ -19,7 +19,7 @@ const settings = computed(() =>
 <template>
   <div
     v-if="camera || settings.length"
-    class="pointer-events-auto flex items-center gap-2 bg-viewer-pill/80 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-outline-delicate/60 shadow-lg text-[11px] text-on-surface-variant"
+    class="pointer-events-auto flex items-center gap-2 bg-viewer-pill/80 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-outline-delicate/60 shadow-lg text-[12px] text-on-surface-variant"
   >
     <div v-if="camera" class="flex items-center gap-1 text-on-surface font-medium">
       <span class="material-symbols-outlined text-[13px] text-tertiary">photo_camera</span>

@@ -39,7 +39,7 @@ defineEmits<{
     </span>
     <span class="font-serif-display text-[15px] tracking-normal" :class="active ? 'font-medium' : 'font-normal'">{{ label }}</span>
     <kbd
-      class="text-[10px] px-1.5 py-0.5 rounded-md font-body"
+      class="text-[11px] px-1.5 py-0.5 rounded-md font-body"
       :class="active ? 'bg-background/20' : 'bg-surface-container-low text-outline'"
     >{{ hotkey }}</kbd>
   </button>

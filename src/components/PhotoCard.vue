@@ -47,19 +47,19 @@ defineEmits<{ "cycle-verdict": [participantId: number] }>();
     <div class="absolute top-1.5 left-1.5 flex items-center gap-1">
       <span
         v-if="status === 'kept'"
-        class="px-2 py-0.5 rounded-full bg-kept-container/90 border border-primary-container/40 backdrop-blur-md text-primary text-[11px] font-medium flex items-center gap-1 shadow-sm"
+        class="px-2 py-0.5 rounded-full bg-kept-container/90 border border-primary-container/40 backdrop-blur-md text-primary text-[12px] font-medium flex items-center gap-1 shadow-sm"
       >
         <span class="material-symbols-outlined text-[12px]">check</span>{{ index }}
       </span>
       <span
         v-else-if="status === 'rejected'"
-        class="px-2 py-0.5 rounded-full bg-rejected-container/90 border border-secondary/20 text-secondary text-[10px] flex items-center gap-1 backdrop-blur-sm font-light"
+        class="px-2 py-0.5 rounded-full bg-rejected-container/90 border border-secondary/20 text-secondary text-[11px] flex items-center gap-1 backdrop-blur-sm font-normal"
       >
         <span class="material-symbols-outlined text-[11px]">close</span>{{ index }}
       </span>
       <span
         v-else
-        class="px-2 py-0.5 rounded-full bg-background/80 backdrop-blur-md text-[10px] text-on-surface-variant font-light"
+        class="px-2 py-0.5 rounded-full bg-background/80 backdrop-blur-md text-[11px] text-on-surface-variant font-normal"
       >{{ index }}</span>
     </div>
 
@@ -82,7 +82,7 @@ defineEmits<{ "cycle-verdict": [participantId: number] }>();
     >
       <span
         class="truncate block"
-        :class="status === 'rejected' ? 'text-[10px] text-outline' : 'text-[11px] text-on-surface font-light'"
+        :class="status === 'rejected' ? 'text-[11px] text-outline' : 'text-[12px] text-on-surface font-normal'"
       >{{ filename }}</span>
     </div>
   </div>

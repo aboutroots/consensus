@@ -15,13 +15,13 @@ defineEmits<{
 
 <template>
   <div
-    class="flex items-center gap-1 px-1.5 py-1 bg-viewer-pill/95 backdrop-blur-md border border-outline-variant rounded-xl shadow-2xl text-[12px] text-on-surface"
+    class="flex items-center gap-1 px-1.5 py-1 bg-viewer-pill/95 backdrop-blur-md border border-outline-variant rounded-xl shadow-2xl text-[13px] text-on-surface"
   >
     <button class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg hover:bg-surface-hover" @click="$emit('select-all')">
       <span class="material-symbols-outlined text-[15px] text-outline">select_all</span>
       Select all
     </button>
-    <span class="px-1.5 text-[11px] text-outline">{{ selectedCount }} selected</span>
+    <span class="px-1.5 text-[12px] text-outline">{{ selectedCount }} selected</span>
     <div class="h-5 w-[1px] bg-outline-variant mx-0.5" />
     <button
       class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg hover:bg-surface-hover disabled:opacity-40 disabled:hover:bg-transparent"

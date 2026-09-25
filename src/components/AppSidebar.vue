@@ -58,7 +58,7 @@ async function addPass(collectionId: number) {
     >
       <div class="flex items-center gap-1.5">
         <span class="material-symbols-outlined text-[14px] text-primary-container">folder_supervised</span>
-        <span class="text-[11px] uppercase tracking-widest text-outline font-medium">Collections</span>
+        <span class="text-[12px] uppercase tracking-widest text-outline font-medium">Collections</span>
       </div>
       <button
         class="flex items-center text-outline hover:text-on-surface transition-colors"
@@ -69,7 +69,7 @@ async function addPass(collectionId: number) {
       </button>
     </div>
 
-    <div class="flex-1 overflow-y-auto p-2 text-[12px] space-y-3">
+    <div class="flex-1 overflow-y-auto p-2 text-[13px] space-y-3">
       <CollectionItem
         v-for="collection in library.collections"
         :key="collection.id"
@@ -88,9 +88,9 @@ async function addPass(collectionId: number) {
         >
           <div class="flex items-center gap-1.5 truncate">
             <span class="material-symbols-outlined text-[14px] text-outline">photo_library</span>
-            <span class="truncate font-light">Original Negatives</span>
+            <span class="truncate font-normal">Original Negatives</span>
           </div>
-          <span class="text-[11px] text-outline font-light">{{ collection.photoCount.toLocaleString() }}</span>
+          <span class="text-[12px] text-outline font-normal">{{ collection.photoCount.toLocaleString() }}</span>
         </div>
         <div class="space-y-1.5">
           <SidebarPass
@@ -102,7 +102,7 @@ async function addPass(collectionId: number) {
           />
         </div>
         <button
-          class="w-full flex items-center justify-center gap-1.5 py-1.5 px-2 bg-surface-container-lowest hover:bg-surface-container border border-dashed border-outline-delicate hover:border-primary-container/40 rounded-lg text-on-surface-variant hover:text-on-surface text-[11px] transition-colors"
+          class="w-full flex items-center justify-center gap-1.5 py-1.5 px-2 bg-surface-container-lowest hover:bg-surface-container border border-dashed border-outline-delicate hover:border-primary-container/40 rounded-lg text-on-surface-variant hover:text-on-surface text-[12px] transition-colors"
           @click="addPass(collection.id)"
         >
           <span class="material-symbols-outlined text-[13px] text-primary-container">add_circle</span>
@@ -112,13 +112,13 @@ async function addPass(collectionId: number) {
     </div>
     <div class="p-2 border-t border-panel-border bg-panel flex flex-col gap-1.5">
       <button
-        class="w-full flex items-center justify-center gap-1.5 py-1.5 px-2 bg-surface-container-low hover:bg-surface-hover border border-outline-delicate rounded-lg text-on-surface text-[11px] transition-colors"
+        class="w-full flex items-center justify-center gap-1.5 py-1.5 px-2 bg-surface-container-low hover:bg-surface-hover border border-outline-delicate rounded-lg text-on-surface text-[12px] transition-colors"
         @click="openFolder"
       >
         <span class="material-symbols-outlined text-[14px] text-primary-container">add</span>
         <span class="font-medium">+ New Collection</span>
       </button>
-      <p v-if="error" class="px-2 text-[10px] text-secondary">{{ error }}</p>
+      <p v-if="error" class="px-2 text-[11px] text-secondary">{{ error }}</p>
     </div>
   </aside>
 </template>

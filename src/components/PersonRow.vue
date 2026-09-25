@@ -28,10 +28,10 @@ defineEmits<{
         class="w-2 h-2 rounded-full"
         :class="active ? 'bg-primary-container shadow-[0_0_6px_rgba(142,168,157,0.6)]' : 'bg-outline'"
       />
-      <span class="truncate" :class="active ? 'font-medium' : 'font-light'">{{ name }}</span>
+      <span class="truncate" :class="active ? 'font-medium' : 'font-normal'">{{ name }}</span>
     </div>
     <div class="flex items-center gap-1.5 h-4">
-      <span v-if="count" class="text-[10px] group-hover:hidden" :class="active ? 'text-primary-container' : 'text-outline'">{{ count }}</span>
+      <span v-if="count" class="text-[11px] group-hover:hidden" :class="active ? 'text-primary-container' : 'text-outline'">{{ count }}</span>
       <button
         class="hidden group-hover:flex items-center justify-center text-outline hover:text-secondary transition-colors w-4 h-4 rounded hover:bg-rejected-container"
         :title="`Remove ${name} from this pass`"

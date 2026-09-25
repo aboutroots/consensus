@@ -14,7 +14,7 @@ defineEmits<{
     <button
       v-for="tab in tabs"
       :key="tab.label"
-      class="px-3 py-1 rounded-full text-[11px] transition-all"
+      class="px-3 py-1 rounded-full text-[12px] transition-all"
       :class="
         modelValue === tab.label
           ? 'bg-chip text-on-surface font-medium shadow-sm'
@@ -23,7 +23,7 @@ defineEmits<{
       @click="$emit('update:modelValue', tab.label)"
     >
       {{ tab.label }}
-      <span class="ml-1" :class="tab.countClass ?? 'text-outline font-light'">{{ tab.count.toLocaleString() }}</span>
+      <span class="ml-1" :class="tab.countClass ?? 'text-outline font-normal'">{{ tab.count.toLocaleString() }}</span>
     </button>
   </div>
 </template>

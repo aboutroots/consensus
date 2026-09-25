@@ -37,7 +37,7 @@ const verdictText = { kept: "kept", rejected: "rejected" } as const;
           {{ marker.verdict === "kept" ? "check" : marker.verdict === "rejected" ? "close" : "" }}
         </span>
       </span>
-      <span v-if="labelled" class="text-[11px] text-on-surface-variant">{{ marker.name }}</span>
+      <span v-if="labelled" class="text-[12px] text-on-surface-variant">{{ marker.name }}</span>
     </component>
   </div>
 </template>

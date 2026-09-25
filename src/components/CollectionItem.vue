@@ -63,16 +63,16 @@ function finishRenaming() {
           v-if="renaming"
           ref="nameInput"
           v-model="draft"
-          class="min-w-0 flex-1 bg-surface-container border border-outline-delicate rounded px-1 text-[12px] text-on-surface outline-none focus:border-primary-container/60"
+          class="min-w-0 flex-1 bg-surface-container border border-outline-delicate rounded px-1 text-[13px] text-on-surface outline-none focus:border-primary-container/60"
           @click.stop
           @keydown.enter="finishRenaming"
           @keydown.esc="renaming = false"
           @blur="finishRenaming"
         />
-        <span v-else class="truncate" :class="expanded ? 'font-medium' : 'font-light'">{{ name }}</span>
+        <span v-else class="truncate" :class="expanded ? 'font-medium' : 'font-normal'">{{ name }}</span>
       </div>
       <div v-if="!renaming" class="flex items-center gap-1 shrink-0 h-4">
-        <span v-if="count !== undefined" class="text-[11px] text-outline font-light group-hover:hidden">{{ count }}</span>
+        <span v-if="count !== undefined" class="text-[12px] text-outline font-normal group-hover:hidden">{{ count }}</span>
         <button
           class="hidden group-hover:flex text-outline hover:text-on-surface w-4 h-4 items-center justify-center"
           title="Rename collection"
@@ -91,7 +91,7 @@ function finishRenaming() {
     </div>
     <div
       v-if="confirmingDelete"
-      class="mx-2 py-1 px-1.5 rounded-md bg-rejected-container/60 text-[11px] text-on-surface space-y-1"
+      class="mx-2 py-1 px-1.5 rounded-md bg-rejected-container/60 text-[12px] text-on-surface space-y-1"
     >
       <p>Delete “{{ name }}” with its passes and decisions? The photo files stay on disk.</p>
       <div class="flex gap-2">

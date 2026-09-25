@@ -31,7 +31,7 @@ export function useDecisionStats(items: Ref<{ status: DecisionState }[]>) {
     { label: "All", count: total.value },
     { label: "Kept", count: counts.value.kept, countClass: "text-primary-container font-medium ml-1" },
     { label: "Rejected", count: counts.value.rejected, countClass: "text-secondary ml-1" },
-    { label: "Undecided", count: counts.value.undecided, countClass: "text-outline font-light ml-1" },
+    { label: "Undecided", count: counts.value.undecided, countClass: "text-outline ml-1" },
   ]);
 
   return { counts, total, reviewed, chips, segments, tabs };

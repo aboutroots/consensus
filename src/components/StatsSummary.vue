@@ -10,7 +10,7 @@ defineProps<{
   <div class="flex items-center gap-2 text-[13px]">
     <span class="text-on-surface font-medium">
       {{ reviewed.toLocaleString() }}
-      <span class="font-light text-on-surface-variant">of {{ total.toLocaleString() }} photos reviewed</span>
+      <span class="font-normal text-on-surface-variant">of {{ total.toLocaleString() }} photos reviewed</span>
     </span>
     <template v-for="chip in chips" :key="chip.label">
       <span class="text-outline-variant">•</span>

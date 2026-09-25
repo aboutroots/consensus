@@ -19,7 +19,7 @@ function answer(choice: ConflictChoice) {
 
 <template>
   <div v-if="exports.conflict" class="fixed inset-0 z-[70] flex items-center justify-center bg-background/60">
-    <div class="w-[26rem] p-4 space-y-3 bg-viewer-pill border border-outline-variant rounded-xl shadow-2xl text-[12px] text-on-surface">
+    <div class="w-[26rem] p-4 space-y-3 bg-viewer-pill border border-outline-variant rounded-xl shadow-2xl text-[13px] text-on-surface">
       <p class="font-medium">A file with this name already exists</p>
       <p class="text-on-surface-variant break-all">{{ exports.conflict.path }}</p>
       <label class="flex items-center gap-2 text-on-surface-variant">
