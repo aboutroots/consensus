@@ -89,11 +89,10 @@ function backToGallery() {
   router.push(galleryLocation(props.view));
 }
 
-/** Records the verdict for the current Photo; Keep and Reject then move on to the next Photo. */
+/** Records the verdict for the current Photo, which stays shown until the user steps away. */
 async function decide(verdict: Verdict | null) {
   if (props.view.kind !== "participant") return;
   await decisions.decide(props.view.passId, props.view.participantId, props.photoId, verdict);
-  if (verdict) step(1);
 }
 
 function onKeydown(event: KeyboardEvent) {
@@ -127,9 +126,9 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
       :tabs="[]"
       active-filter=""
       :zoom="ui.zoom"
-      :show-filters="false"
+      in-viewer
       @update:zoom="ui.zoom = $event"
-      @full-preview="backToGallery"
+      @switch-view="backToGallery"
     />
     <PhotoViewer
       :image-src="images.urls[photoId]?.preview"
