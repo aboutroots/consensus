@@ -13,16 +13,16 @@ withDefaults(
     tabs: { label: string; count: number; countClass?: string }[];
     activeFilter: string;
     zoom: "sm" | "md" | "lg";
-    /** Hides the filter tabs (e.g. on the single-photo preview page). */
-    showFilters?: boolean;
+    /** Strip shown above the single-photo viewer: no filter tabs, no grid sizes, a "Gallery" button. */
+    inViewer?: boolean;
   }>(),
-  { showFilters: true },
+  { inViewer: false },
 );
 
 defineEmits<{
   "update:activeFilter": [value: string];
   "update:zoom": [value: "sm" | "md" | "lg"];
-  "full-preview": [];
+  "switch-view": [];
 }>();
 </script>
 
@@ -38,14 +38,19 @@ defineEmits<{
 
     <div class="flex items-center justify-between gap-space-md pt-0.5">
       <FilterTabs
-        v-if="showFilters"
+        v-if="!inViewer"
         :model-value="activeFilter"
         :tabs="tabs"
         @update:model-value="$emit('update:activeFilter', $event)"
       />
       <div v-else />
       <div class="flex items-center gap-2.5 shrink-0">
-        <ZoomToggle :model-value="zoom" @update:model-value="$emit('update:zoom', $event)" @full-preview="$emit('full-preview')" />
+        <ZoomToggle
+          :model-value="zoom"
+          :in-viewer="inViewer"
+          @update:model-value="$emit('update:zoom', $event)"
+          @switch-view="$emit('switch-view')"
+        />
       </div>
     </div>
   </div>

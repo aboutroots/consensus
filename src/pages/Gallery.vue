@@ -125,7 +125,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
       :zoom="ui.zoom"
       @update:active-filter="summary.select"
       @update:zoom="ui.zoom = $event"
-      @full-preview="openFullPreview"
+      @switch-view="openFullPreview"
     />
 
     <div class="w-full px-space-lg py-4 pb-16">
