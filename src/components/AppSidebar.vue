@@ -83,7 +83,7 @@ async function addPass(collectionId: number) {
       >
         <div
           class="flex items-center justify-between py-1 px-2 rounded-md cursor-pointer transition-colors hover:bg-surface-container-low hover:text-on-surface"
-          :class="view?.kind === 'negatives' ? 'bg-surface-container-low text-on-surface' : 'text-on-surface-variant'"
+          :class="view?.kind === 'negatives' ? 'bg-selected text-on-surface' : 'text-on-surface-variant'"
           @click="showNegatives(collection.id)"
         >
           <div class="flex items-center gap-1.5 truncate">

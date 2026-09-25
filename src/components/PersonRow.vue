@@ -19,7 +19,7 @@ defineEmits<{
     class="group flex items-center justify-between py-1 px-1.5 rounded-md cursor-pointer transition-colors"
     :class="
       active
-        ? 'bg-surface-container text-on-surface border border-primary-container/30'
+        ? 'bg-selected text-on-surface border border-primary-container/40'
         : 'text-on-surface-variant hover:bg-surface-hover hover:text-on-surface'
     "
   >

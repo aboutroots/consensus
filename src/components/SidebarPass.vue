@@ -145,7 +145,7 @@ async function removeConfirmed() {
     <div
       v-if="together"
       class="flex items-center justify-between py-1 px-1.5 rounded-md cursor-pointer transition-colors hover:bg-surface-hover hover:text-on-surface"
-      :class="isActive(participantView(together)) ? 'bg-surface-container text-on-surface' : 'text-on-surface-variant'"
+      :class="isActive(participantView(together)) ? 'bg-selected text-on-surface' : 'text-on-surface-variant'"
       @click="open(participantView(together))"
     >
       <div class="flex items-center gap-1.5 truncate">
@@ -156,7 +156,7 @@ async function removeConfirmed() {
     </div>
     <div
       class="flex items-center justify-between py-1 px-1.5 rounded-md cursor-pointer transition-colors hover:bg-surface-hover hover:text-on-surface"
-      :class="isActive(resultsView) ? 'bg-surface-container text-on-surface' : 'text-on-surface-variant'"
+      :class="isActive(resultsView) ? 'bg-selected text-on-surface' : 'text-on-surface-variant'"
       @click="open(resultsView)"
     >
       <div class="flex items-center gap-1.5 truncate">
