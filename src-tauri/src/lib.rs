@@ -164,14 +164,13 @@ pub fn run() {
             std::fs::create_dir_all(&data_dir)?;
             let conn = db::open(&data_dir.join("consensus.sqlite"))?;
             app.manage(Db(std::sync::Mutex::new(conn)));
+            let cache_dir = match &override_dir {
+                Some(dir) => dir.join("cache"),
+                None => app.path().app_cache_dir()?,
+            };
+            app.asset_protocol_scope().allow_directory(&cache_dir, true)?;
             let parallel_decodes = std::thread::available_parallelism().map_or(4, |n| n.get());
-            app.manage(ImageCache {
-                dir: match &override_dir {
-                    Some(dir) => dir.join("cache"),
-                    None => app.path().app_cache_dir()?,
-                },
-                decoding: Semaphore::new(parallel_decodes),
-            });
+            app.manage(ImageCache { dir: cache_dir, decoding: Semaphore::new(parallel_decodes) });
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
