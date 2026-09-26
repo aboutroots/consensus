@@ -40,21 +40,11 @@ button {
 a {
   text-decoration: none;
 }
-/* app: the scrollable content area gets a slim scrollbar in the theme's colours */
+/* app: the content area scrolls without a native scrollbar; webviews disagree on showing one
+   (WebKitGTK's overlay scrollbar hides itself), so the app draws its own instead */
 .app-scroll {
-  scrollbar-gutter: stable;
+  scrollbar-width: none;
 }
 .app-scroll::-webkit-scrollbar {
-  width: 12px;
-}
-.app-scroll::-webkit-scrollbar-track {
-  background: var(--color-main);
-}
-.app-scroll::-webkit-scrollbar-thumb {
-  background: var(--color-surface-container-highest);
-  border: 3px solid var(--color-main);
-  border-radius: 6px;
-}
-.app-scroll::-webkit-scrollbar-thumb:hover {
-  background: var(--color-outline);
+  display: none;
 }

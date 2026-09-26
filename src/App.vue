@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import AppScrollbar from "@/components/AppScrollbar.vue";
 import AppSidebar from "@/components/AppSidebar.vue";
 import AppTopbar from "@/components/AppTopbar.vue";
 import BottomStatusBar from "@/components/BottomStatusBar.vue";
 import ConflictDialog from "@/components/ConflictDialog.vue";
-import { computed, onMounted, watch } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import { sameView, viewFromRoute } from "@/router/views";
 import { useLibraryStore } from "@/stores/library";
@@ -15,6 +16,7 @@ const route = useRoute();
 onMounted(() => library.load());
 
 const ui = useUiStore();
+const scrollArea = ref<HTMLElement>();
 
 /**
  * Filters belong to the view they were set in; moving between gallery and viewer keeps them, and so
@@ -52,11 +54,13 @@ const breadcrumbs = computed(() => {
   <AppSidebar v-if="!ui.sidebarCollapsed" />
   <!-- The window itself never scrolls (see main.css); this area between the bars does. -->
   <main
+    ref="scrollArea"
     class="app-scroll fixed top-9 bottom-8 right-0 overflow-y-auto overflow-x-hidden bg-main"
     :class="ui.sidebarCollapsed ? 'left-0' : 'left-80'"
   >
     <router-view />
   </main>
+  <AppScrollbar :target="scrollArea" class="fixed top-9 bottom-8 right-0 z-40" />
   <BottomStatusBar />
   <ConflictDialog />
 </template>
