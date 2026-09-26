@@ -10,6 +10,8 @@ interface Tab {
   label: string;
   count: number;
   countClass?: string;
+  /** Heading the option is listed under when filters are shown as a dropdown. */
+  group?: string;
 }
 
 /**
@@ -30,12 +32,22 @@ export function useViewSummary(view: Ref<GalleryView>, cards: Ref<PhotoCardData[
 
   const resultsTabs = computed(() => {
     const participants = view.value.kind === "results" ? (library.passById(view.value.passId)?.participants ?? []) : [];
-    const filters: { label: string; filter: ResultsFilter; countClass?: string }[] = [
-      { label: "All", filter: { kind: "all" } },
-      { label: "Everyone kept", filter: { kind: "everyone-kept" }, countClass: "text-primary-container font-medium ml-1" },
-      { label: "Kept by anyone", filter: { kind: "anyone-kept" }, countClass: "text-primary-container ml-1" },
-      { label: "Disagreements", filter: { kind: "disagreements" }, countClass: "text-secondary ml-1" },
-      ...participants.map((p) => ({ label: `Only ${p.name}`, filter: { kind: "only", participantId: p.id } as ResultsFilter })),
+    const filters: { label: string; filter: ResultsFilter; countClass?: string; group?: string }[] = [
+      { label: "All", filter: { kind: "all" }, group: "Everyone" },
+      { label: "Everyone kept", filter: { kind: "everyone-kept" }, countClass: "text-primary-container font-medium", group: "Everyone" },
+      { label: "Kept by anyone", filter: { kind: "anyone-kept" }, countClass: "text-primary-container", group: "Everyone" },
+      { label: "Not rejected by anyone", filter: { kind: "not-rejected-by-anyone" }, countClass: "text-primary-container", group: "Everyone" },
+      { label: "Disagreements", filter: { kind: "disagreements" }, countClass: "text-secondary", group: "Everyone" },
+      ...participants.map((p) => ({
+        label: `Only ${p.name}`,
+        filter: { kind: "only", participantId: p.id } as ResultsFilter,
+        group: "Kept only by",
+      })),
+      ...participants.map((p) => ({
+        label: `Not rejected by ${p.name}`,
+        filter: { kind: "not-rejected-by", participantId: p.id } as ResultsFilter,
+        group: "Not rejected by",
+      })),
     ];
     return filters.map((entry) => ({ ...entry, count: countWhere(entry.filter) }));
   });
@@ -97,5 +109,8 @@ export function useViewSummary(view: Ref<GalleryView>, cards: Ref<PhotoCardData[
     ];
   });
 
-  return { tabs, activeLabel, select, apply, reviewed, total: own.total, chips, segments };
+  /** Results has too many filters for tabs, so they are offered as a dropdown. */
+  const filterStyle = computed<"tabs" | "dropdown">(() => (isResults.value ? "dropdown" : "tabs"));
+
+  return { tabs, activeLabel, select, apply, reviewed, total: own.total, chips, segments, filterStyle };
 }

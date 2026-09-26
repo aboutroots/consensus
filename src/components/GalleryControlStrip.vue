@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import FilterDropdown from "@/components/FilterDropdown.vue";
 import FilterTabs from "@/components/FilterTabs.vue";
 import ProgressBar from "@/components/ProgressBar.vue";
 import StatsSummary from "@/components/StatsSummary.vue";
@@ -11,13 +12,15 @@ withDefaults(
     total: number;
     chips: { label: string; count: number; textClass: string; dotClass: string }[];
     segments: { percent: number; colorClass: string }[];
-    tabs: { label: string; count: number; countClass?: string }[];
+    tabs: { label: string; count: number; countClass?: string; group?: string }[];
+    /** Shows the filters as tabs, or as a dropdown when there are too many for one row. */
+    filterStyle?: "tabs" | "dropdown";
     activeFilter: string;
     zoom: "sm" | "md" | "lg";
     /** Strip shown above the single-photo viewer: no filter tabs, no grid sizes, a "Gallery" button. */
     inViewer?: boolean;
   }>(),
-  { inViewer: false },
+  { inViewer: false, filterStyle: "tabs" },
 );
 
 defineEmits<{
@@ -40,8 +43,14 @@ defineEmits<{
     <ProgressBar :segments="segments" />
 
     <div class="flex items-center justify-between gap-space-md pt-0.5 min-w-0">
+      <FilterDropdown
+        v-if="!inViewer && filterStyle === 'dropdown'"
+        :model-value="activeFilter"
+        :options="tabs"
+        @update:model-value="$emit('update:activeFilter', $event)"
+      />
       <FilterTabs
-        v-if="!inViewer"
+        v-else-if="!inViewer"
         :model-value="activeFilter"
         :tabs="tabs"
         @update:model-value="$emit('update:activeFilter', $event)"

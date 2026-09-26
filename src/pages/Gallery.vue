@@ -144,6 +144,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
       :chips="summary.chips.value"
       :segments="summary.segments.value"
       :tabs="summary.tabs.value"
+      :filter-style="summary.filterStyle.value"
       :active-filter="summary.activeLabel.value"
       :zoom="ui.zoom"
       @update:active-filter="summary.select"

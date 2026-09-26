@@ -9,7 +9,9 @@ export type ResultsFilter =
   | { kind: "everyone-kept" }
   | { kind: "anyone-kept" }
   | { kind: "disagreements" }
-  | { kind: "only"; participantId: number };
+  | { kind: "only"; participantId: number }
+  | { kind: "not-rejected-by"; participantId: number }
+  | { kind: "not-rejected-by-anyone" };
 
 /**
  * Whether a Photo with `verdicts` passes `filter`.
@@ -20,6 +22,8 @@ export type ResultsFilter =
  * - anyone-kept: at least one Participant kept it.
  * - disagreements: someone kept it and someone rejected it.
  * - only: that Participant kept it and no other Participant did.
+ * - not-rejected-by: that Participant kept it or has not decided on it.
+ * - not-rejected-by-anyone: no active Participant rejected it.
  */
 export function matchesResultsFilter(filter: ResultsFilter, verdicts: Verdicts, activeIds: number[]): boolean {
   const kept = activeIds.filter((id) => verdicts[id] === "kept");
@@ -34,6 +38,10 @@ export function matchesResultsFilter(filter: ResultsFilter, verdicts: Verdicts, 
       return kept.length > 0 && activeIds.some((id) => verdicts[id] === "rejected");
     case "only":
       return kept.length === 1 && kept[0] === filter.participantId;
+    case "not-rejected-by":
+      return verdicts[filter.participantId] !== "rejected";
+    case "not-rejected-by-anyone":
+      return !activeIds.some((id) => verdicts[id] === "rejected");
   }
 }
 

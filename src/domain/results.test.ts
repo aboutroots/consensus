@@ -36,6 +36,19 @@ describe("matchesResultsFilter", () => {
     expect(matchesResultsFilter({ kind: "disagreements" }, { [MICHA]: "kept" }, [MICHA, EDYTKA])).toBe(false);
   });
 
+  it("keeps a Participant's kept and undecided Photos for 'not rejected by'", () => {
+    const active = [MICHA, EDYTKA];
+    const notRejectedByMicha = { kind: "not-rejected-by", participantId: MICHA } as const;
+    expect(matchesResultsFilter(notRejectedByMicha, { [MICHA]: "kept" }, active)).toBe(true);
+    expect(matchesResultsFilter(notRejectedByMicha, { [EDYTKA]: "rejected" }, active)).toBe(true);
+    expect(matchesResultsFilter(notRejectedByMicha, { [MICHA]: "rejected" }, active)).toBe(false);
+  });
+
+  it("counts Photos nobody rejected", () => {
+    // Micha rejects 100–199, Edytka rejects 0–69 and 170–199: only 70–99 survive both.
+    expect(count({ kind: "not-rejected-by-anyone" }, scenario())).toBe(30);
+  });
+
   it("ignores a Participant who has not decided anything", () => {
     const photos = scenario();
     expect(activeParticipantIds(photos)).not.toContain(TOGETHER);
