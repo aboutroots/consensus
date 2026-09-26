@@ -98,6 +98,7 @@ async function removeConfirmed() {
     :expanded="expanded"
     @toggle="$emit('toggle')"
     @delete="deletePass"
+    @rename="library.renamePass(pass.id, $event)"
   >
     <template v-for="person in persons" :key="person.id">
       <div

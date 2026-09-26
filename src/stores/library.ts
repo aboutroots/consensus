@@ -47,6 +47,12 @@ export const useLibraryStore = defineStore("library", () => {
     passes.value = passes.value.filter((pass) => pass.collectionId !== collectionId);
   }
 
+  async function renamePass(passId: number, name: string) {
+    await passesApi.renamePass(passId, name);
+    const pass = passById(passId);
+    if (pass) pass.name = name.trim();
+  }
+
   async function deletePass(passId: number) {
     await passesApi.deletePass(passId);
     passes.value = passes.value.filter((pass) => pass.id !== passId);
@@ -113,6 +119,7 @@ export const useLibraryStore = defineStore("library", () => {
     renameCollection,
     deleteCollection,
     deletePass,
+    renamePass,
     addPerson,
     removePerson,
     loadPhotos,

@@ -131,6 +131,17 @@ pub fn photos(conn: &Connection, pass_id: i64) -> rusqlite::Result<Vec<Photo>> {
     rows.collect()
 }
 
+/// Renames a Pass; the new name is trimmed and must not be empty.
+pub fn rename(conn: &Connection, pass_id: i64, name: &str) -> Result<(), String> {
+    let name = name.trim();
+    if name.is_empty() {
+        return Err("A name is required".into());
+    }
+    conn.execute("UPDATE passes SET name = ?1 WHERE id = ?2", params![name, pass_id])
+        .map(|_| ())
+        .map_err(|e| e.to_string())
+}
+
 /// Deletes a Pass with its Participants and Decisions.
 pub fn delete(conn: &Connection, pass_id: i64) -> rusqlite::Result<()> {
     conn.execute("DELETE FROM passes WHERE id = ?1", params![pass_id]).map(|_| ())
@@ -235,6 +246,18 @@ mod tests {
         let pass = create(&mut conn, finland, &finland_photos, None, Some(kyoto_pass.id)).unwrap();
 
         assert_eq!(pass.participants.len(), 1);
+    }
+
+    #[test]
+    fn renaming_a_pass_trims_and_refuses_blank_names() {
+        let mut conn = open_in_memory();
+        let (collection_id, photo_ids) = collection(&mut conn, "Finland");
+        let pass = create(&mut conn, collection_id, &photo_ids, None, None).unwrap();
+
+        assert!(rename(&conn, pass.id, "   ").is_err());
+        rename(&conn, pass.id, " Finalists ").unwrap();
+
+        assert_eq!(get(&conn, pass.id).unwrap().name, "Finalists");
     }
 
     #[test]

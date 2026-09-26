@@ -63,6 +63,11 @@ fn delete_collection(db: State<Db>, collection_id: i64) -> CommandResult<()> {
 }
 
 #[tauri::command]
+fn rename_pass(db: State<Db>, pass_id: i64, name: String) -> CommandResult<()> {
+    passes::rename(&db.0.lock().unwrap(), pass_id, &name)
+}
+
+#[tauri::command]
 fn delete_pass(db: State<Db>, pass_id: i64) -> CommandResult<()> {
     passes::delete(&db.0.lock().unwrap(), pass_id).map_err(|e| e.to_string())
 }
@@ -206,6 +211,7 @@ pub fn run() {
             rename_collection,
             delete_collection,
             delete_pass,
+            rename_pass,
             export_photo
         ])
         .run(tauri::generate_context!())

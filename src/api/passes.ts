@@ -38,6 +38,10 @@ export function createPass(
   });
 }
 
+export function renamePass(passId: number, name: string): Promise<void> {
+  return invoke("rename_pass", { passId, name });
+}
+
 /** Deletes a Pass with its Participants and Decisions. */
 export function deletePass(passId: number): Promise<void> {
   return invoke("delete_pass", { passId });
