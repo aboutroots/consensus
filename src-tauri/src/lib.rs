@@ -68,6 +68,12 @@ fn add_photos_to_pass(db: State<Db>, pass_id: i64, photo_ids: Vec<i64>) -> Comma
     passes::add_photos(&mut db.0.lock().unwrap(), pass_id, &photo_ids)
 }
 
+/// Removes Photos from a Pass with their Decisions in it; returns the updated Pass.
+#[tauri::command]
+fn remove_photos_from_pass(db: State<Db>, pass_id: i64, photo_ids: Vec<i64>) -> CommandResult<Pass> {
+    passes::remove_photos(&mut db.0.lock().unwrap(), pass_id, &photo_ids)
+}
+
 #[tauri::command]
 fn rename_pass(db: State<Db>, pass_id: i64, name: String) -> CommandResult<()> {
     passes::rename(&db.0.lock().unwrap(), pass_id, &name)
@@ -219,6 +225,7 @@ pub fn run() {
             delete_pass,
             rename_pass,
             add_photos_to_pass,
+            remove_photos_from_pass,
             export_photo
         ])
         .run(tauri::generate_context!())

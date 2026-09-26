@@ -56,7 +56,7 @@ function openFullPreview() {
 
 const menu = ref<{ x: number; y: number } | null>(null);
 /** What the popup shows: every action, the new-pass name form, or only the Passes to add to. */
-const menuMode = ref<"actions" | "name" | "add">("actions");
+const menuMode = ref<"actions" | "name" | "add" | "remove">("actions");
 const passName = ref("");
 const menuError = ref<string | null>(null);
 const nameInput = ref<HTMLInputElement>();
@@ -89,6 +89,25 @@ async function addSelectionTo(passId: number) {
     menuError.value = String(error);
   }
 }
+
+/** Removes the Selection from the Pass on screen, with its Decisions there. */
+async function removeSelectionFromPass() {
+  if (props.view.kind === "negatives") return;
+  const passId = props.view.passId;
+  const photoIds = selection.ids();
+  try {
+    await library.removePhotosFromPass(passId, photoIds);
+    decisions.forgetPhotos(passId, photoIds);
+    selection.clear();
+    closeMenu();
+  } catch (error) {
+    menuError.value = String(error);
+  }
+}
+
+const currentPassName = computed(() =>
+  props.view.kind === "negatives" ? "" : (library.passById(props.view.passId)?.name ?? ""),
+);
 
 /** Opens a popup just above an action bar button, sized for `rows` menu rows. */
 function openAboveButton(event: MouseEvent, rows: number) {
@@ -212,7 +231,18 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
     </div>
 
     <ContextMenu v-if="menu" :x="menu.x" :y="menu.y" @close="closeMenu">
-      <form v-if="menuMode === 'name'" class="px-3 py-2 space-y-1.5" @submit.prevent="createPassFromSelection">
+      <div v-if="menuMode === 'remove'" class="px-3 py-2 space-y-1.5 max-w-80">
+        <p class="text-[14px]">
+          Remove {{ selection.selected.value.size }} photo{{ selection.selected.value.size === 1 ? "" : "s" }} from
+          “{{ currentPassName }}”? Their decisions in this pass are deleted too. Other passes are not affected.
+        </p>
+        <div class="flex gap-3 text-[14px]">
+          <button class="text-secondary hover:underline" @click="removeSelectionFromPass">Remove</button>
+          <button class="text-outline hover:text-on-surface" @click="closeMenu">Cancel</button>
+        </div>
+        <p v-if="menuError" class="text-[13px] text-secondary">{{ menuError }}</p>
+      </div>
+      <form v-else-if="menuMode === 'name'" class="px-3 py-2 space-y-1.5" @submit.prevent="createPassFromSelection">
         <p class="text-[14px] text-on-surface-variant">
           New pass with {{ selection.selected.value.size }} photo{{ selection.selected.value.size === 1 ? "" : "s" }}
         </p>
@@ -258,6 +288,16 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
             <span class="material-symbols-outlined text-[18px] text-tertiary">image</span>
             Export JPGs (max 5 MB)…
           </button>
+          <template v-if="view.kind !== 'negatives'">
+            <div class="h-[1px] bg-divider my-1" />
+            <button
+              class="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-surface-hover text-left text-secondary"
+              @click="menuMode = 'remove'"
+            >
+              <span class="material-symbols-outlined text-[18px]">playlist_remove</span>
+              Remove {{ selection.selected.value.size }} from this pass…
+            </button>
+          </template>
         </template>
       </template>
     </ContextMenu>

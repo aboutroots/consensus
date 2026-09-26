@@ -163,6 +163,19 @@ pub fn add_photos(conn: &mut Connection, pass_id: i64, photo_ids: &[i64]) -> Res
     get(conn, pass_id)
 }
 
+/// Removes Photos from a Pass together with every Decision made on them in that Pass.
+pub fn remove_photos(conn: &mut Connection, pass_id: i64, photo_ids: &[i64]) -> Result<Pass, String> {
+    let tx = conn.transaction().map_err(|e| e.to_string())?;
+    for photo_id in photo_ids {
+        tx.execute("DELETE FROM decisions WHERE pass_id = ?1 AND photo_id = ?2", params![pass_id, photo_id])
+            .map_err(|e| e.to_string())?;
+        tx.execute("DELETE FROM pass_photos WHERE pass_id = ?1 AND photo_id = ?2", params![pass_id, photo_id])
+            .map_err(|e| e.to_string())?;
+    }
+    tx.commit().map_err(|e| e.to_string())?;
+    get(conn, pass_id)
+}
+
 /// Renames a Pass; the new name is trimmed and must not be empty.
 pub fn rename(conn: &Connection, pass_id: i64, name: &str) -> Result<(), String> {
     let name = name.trim();
@@ -303,6 +316,27 @@ mod tests {
 
         assert!(add_photos(&mut conn, pass.id, &[finland_photos[1], foreign]).is_err());
         assert_eq!(get(&conn, pass.id).unwrap().photo_count, 1);
+    }
+
+    #[test]
+    fn removing_photos_drops_their_decisions_in_that_pass_only() {
+        let mut conn = open_in_memory();
+        let (collection_id, photo_ids) = collection(&mut conn, "Finland");
+        let first = create(&mut conn, collection_id, &photo_ids, None, None).unwrap();
+        let second = create(&mut conn, collection_id, &photo_ids, None, None).unwrap();
+        let in_first = add_person(&conn, first.id, "Micha").unwrap();
+        let in_second = add_person(&conn, second.id, "Micha").unwrap();
+        for person in [in_first.id, in_second.id] {
+            crate::decisions::set(&conn, person, photo_ids[0], Some(crate::decisions::Verdict::Kept)).unwrap();
+        }
+
+        let first = remove_photos(&mut conn, first.id, &[photo_ids[0]]).unwrap();
+
+        let filenames: Vec<String> = photos(&conn, first.id).unwrap().into_iter().map(|p| p.filename).collect();
+        assert_eq!(filenames, ["B.RAF", "C.RAF"]);
+        assert!(crate::decisions::of_pass(&conn, first.id).unwrap().is_empty());
+        assert_eq!(crate::decisions::of_pass(&conn, second.id).unwrap().len(), 1);
+        assert_eq!(get(&conn, second.id).unwrap().photo_count, 3);
     }
 
     #[test]

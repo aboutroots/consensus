@@ -74,12 +74,19 @@ export const useDecisionsStore = defineStore("decisions", () => {
     await decide(passId, participantId, photoId, next);
   }
 
+  /** Drops every verdict on the given Photos in a Pass, e.g. after they left the Pass. */
+  function forgetPhotos(passId: number, photoIds: number[]) {
+    for (const verdicts of Object.values(byPass.value[passId] ?? {})) {
+      for (const photoId of photoIds) delete verdicts[photoId];
+    }
+  }
+
   /** How many Photos a Participant has decided on. Only meant for showing that Participant's own progress. */
   function decidedCount(passId: number, participantId: number): number {
     return Object.keys(byPass.value[passId]?.[participantId] ?? {}).length;
   }
 
-  return { load, decide, cycle, verdictsIn, stateIn, decidedCount };
+  return { load, decide, cycle, forgetPhotos, verdictsIn, stateIn, decidedCount };
 });
 
 if (import.meta.hot) import.meta.hot.accept(acceptHMRUpdate(useDecisionsStore, import.meta.hot));

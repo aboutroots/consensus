@@ -43,6 +43,11 @@ export function addPhotosToPass(passId: number, photoIds: number[]): Promise<Pas
   return invoke("add_photos_to_pass", { passId, photoIds });
 }
 
+/** Removes Photos from a Pass with their Decisions in it; returns the updated Pass. */
+export function removePhotosFromPass(passId: number, photoIds: number[]): Promise<Pass> {
+  return invoke("remove_photos_from_pass", { passId, photoIds });
+}
+
 export function renamePass(passId: number, name: string): Promise<void> {
   return invoke("rename_pass", { passId, name });
 }
