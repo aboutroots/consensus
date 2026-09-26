@@ -5,7 +5,7 @@ use serde::Serialize;
 use std::path::{Path, PathBuf};
 
 /// File extensions (lowercase) treated as RAW Photos.
-const RAW_EXTENSIONS: &[&str] = &["cr3", "cr2", "nef", "arw", "raf", "orf", "rw2", "dng"];
+pub const RAW_EXTENSIONS: &[&str] = &["cr3", "cr2", "nef", "arw", "raf", "orf", "rw2", "dng"];
 
 #[derive(Debug, Serialize, PartialEq)]
 #[serde(rename_all = "camelCase")]

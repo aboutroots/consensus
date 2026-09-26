@@ -29,6 +29,42 @@ fn list_collections(db: State<Db>) -> CommandResult<Vec<Collection>> {
     collections::list(&conn).map_err(|e| e.to_string())
 }
 
+/// What a folder would become as a Collection: its path, the Collection name and how many RAW files
+/// it holds at the top level.
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+struct FolderSummary {
+    folder: String,
+    name: String,
+    raw_count: usize,
+}
+
+/// File extensions (lowercase) the app treats as RAW Photos.
+#[tauri::command]
+fn raw_extensions() -> Vec<&'static str> {
+    collections::RAW_EXTENSIONS.to_vec()
+}
+
+/// Describes the folder that `path` is in, or `path` itself when it is a folder.
+#[tauri::command]
+fn inspect_folder(path: String) -> CommandResult<FolderSummary> {
+    let path = Path::new(&path);
+    let folder = if path.is_dir() { path } else { path.parent().ok_or("The file has no folder")? };
+    let raw_count = collections::raw_files_in(folder).map_err(|e| e.to_string())?.len();
+    Ok(FolderSummary {
+        folder: folder.to_string_lossy().into_owned(),
+        name: folder_name(folder),
+        raw_count,
+    })
+}
+
+fn folder_name(folder: &Path) -> String {
+    folder
+        .file_name()
+        .map(|name| name.to_string_lossy().into_owned())
+        .unwrap_or_else(|| folder.display().to_string())
+}
+
 /// Creates a Collection from the RAW files at the top level of `folder`, named after the folder.
 #[tauri::command]
 fn create_collection_from_folder(db: State<Db>, folder: String) -> CommandResult<Collection> {
@@ -37,10 +73,7 @@ fn create_collection_from_folder(db: State<Db>, folder: String) -> CommandResult
     if files.is_empty() {
         return Err(format!("No RAW files found in {}", folder.display()));
     }
-    let name = folder
-        .file_name()
-        .map(|name| name.to_string_lossy().into_owned())
-        .unwrap_or_else(|| folder.display().to_string());
+    let name = folder_name(folder);
     let mut conn = db.0.lock().unwrap();
     collections::create(&mut conn, &name, &files).map_err(|e| e.to_string())
 }
@@ -209,6 +242,8 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             list_collections,
+            raw_extensions,
+            inspect_folder,
             create_collection_from_folder,
             collection_photos,
             photo_images,

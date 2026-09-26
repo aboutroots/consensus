@@ -3,7 +3,7 @@ import { computed, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import CollectionItem from "@/components/CollectionItem.vue";
 import SidebarPass from "@/components/SidebarPass.vue";
-import { useOpenFolder } from "@/composables/useOpenFolder";
+import { useNewCollectionStore } from "@/stores/newCollection";
 import { galleryLocation, viewFromRoute } from "@/router/views";
 import { useLibraryStore } from "@/stores/library";
 import { useUiStore } from "@/stores/ui";
@@ -12,7 +12,7 @@ const library = useLibraryStore();
 const ui = useUiStore();
 const route = useRoute();
 const router = useRouter();
-const { openFolder, error } = useOpenFolder();
+const newCollection = useNewCollectionStore();
 
 const view = computed(() => viewFromRoute(route));
 const activeCollectionId = computed(() => (view.value ? library.collectionOf(view.value)?.id : undefined));
@@ -142,12 +142,12 @@ async function addPass(collectionId: number, startWith: "nothing" | "negatives")
     <div class="p-2 border-t border-panel-border bg-panel flex flex-col gap-1.5">
       <button
         class="w-full flex items-center justify-center gap-1.5 py-1.5 px-2 bg-surface-container-low hover:bg-surface-hover border border-outline-delicate rounded-lg text-on-surface text-[14px] transition-colors"
-        @click="openFolder"
+        @click="newCollection.pick"
       >
         <span class="material-symbols-outlined text-[17px] text-primary-container">add</span>
         <span class="font-medium">+ New Collection</span>
       </button>
-      <p v-if="error" class="px-2 text-[13px] text-secondary">{{ error }}</p>
+      <p v-if="newCollection.error && !newCollection.candidate" class="px-2 text-[13px] text-secondary">{{ newCollection.error }}</p>
     </div>
   </aside>
 </template>

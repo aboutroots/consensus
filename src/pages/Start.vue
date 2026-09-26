@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { watchEffect } from "vue";
 import { useRouter } from "vue-router";
-import { useOpenFolder } from "@/composables/useOpenFolder";
+import { useNewCollectionStore } from "@/stores/newCollection";
 import { galleryLocation, viewFromRoute, type GalleryView } from "@/router/views";
 import { useLibraryStore } from "@/stores/library";
 import { useUiStore } from "@/stores/ui";
@@ -9,7 +9,7 @@ import { useUiStore } from "@/stores/ui";
 const library = useLibraryStore();
 const ui = useUiStore();
 const router = useRouter();
-const { openFolder, error } = useOpenFolder();
+const newCollection = useNewCollectionStore();
 
 /** Whether everything a view refers to still exists. */
 function exists(view: GalleryView): boolean {
@@ -39,11 +39,11 @@ watchEffect(() => {
   >
     <button
       class="flex items-center gap-1.5 py-1.5 px-3 bg-surface-container-low hover:bg-surface-hover border border-outline-delicate rounded-lg text-on-surface text-[16px] transition-colors"
-      @click="openFolder"
+      @click="newCollection.pick"
     >
       <span class="material-symbols-outlined text-[18px] text-primary-container">folder_open</span>
       Open a folder of RAW photos
     </button>
-    <p v-if="error" class="text-[14px] text-secondary">{{ error }}</p>
+    <p v-if="newCollection.error && !newCollection.candidate" class="text-[14px] text-secondary">{{ newCollection.error }}</p>
   </div>
 </template>

@@ -4,6 +4,7 @@ import AppSidebar from "@/components/AppSidebar.vue";
 import AppTopbar from "@/components/AppTopbar.vue";
 import BottomStatusBar from "@/components/BottomStatusBar.vue";
 import ConflictDialog from "@/components/ConflictDialog.vue";
+import NewCollectionDialog from "@/components/NewCollectionDialog.vue";
 import { computed, onMounted, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import { sameView, viewFromRoute } from "@/router/views";
@@ -63,4 +64,5 @@ const breadcrumbs = computed(() => {
   <AppScrollbar :target="scrollArea" class="fixed top-9 bottom-8 right-0 z-40" />
   <BottomStatusBar />
   <ConflictDialog />
+  <NewCollectionDialog />
 </template>
