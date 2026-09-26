@@ -213,6 +213,13 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
       <p v-if="cards.length && !visibleCards.length" class="py-16 text-center text-[16px] text-outline">
         No photos match {{ summary.activeLabel.value }}.
       </p>
+      <p
+        v-if="view.kind !== 'negatives' && library.photosLoaded(view) && !cards.length"
+        class="py-16 text-center text-[16px] text-outline"
+      >
+        This pass has no photos yet. Select photos in Original Negatives or in another pass's Results,
+        then right-click → Add to pass.
+      </p>
     </div>
 
     <div

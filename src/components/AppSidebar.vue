@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive } from "vue";
+import { computed, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import CollectionItem from "@/components/CollectionItem.vue";
 import SidebarPass from "@/components/SidebarPass.vue";
@@ -42,8 +42,13 @@ function showNegatives(collectionId: number) {
   router.push(galleryLocation({ kind: "negatives", collectionId }));
 }
 
-async function addPass(collectionId: number) {
-  const pass = await library.createPass(collectionId);
+/** The Collection whose "+ Add Pass" is asking how to start the new Pass, if any. */
+const choosingStartFor = ref<number | null>(null);
+
+/** Creates a Pass that starts empty or with all Original Negatives, and opens it. */
+async function addPass(collectionId: number, startWith: "nothing" | "negatives") {
+  choosingStartFor.value = null;
+  const pass = await library.createPass(collectionId, startWith === "nothing" ? { photoIds: [] } : {});
   const together = pass.participants.find((participant) => participant.isTogether);
   if (together) router.push(galleryLocation({ kind: "participant", passId: pass.id, participantId: together.id }));
 }
@@ -101,9 +106,33 @@ async function addPass(collectionId: number) {
             @toggle="toggled.set(pass.id, !isExpanded(pass.id))"
           />
         </div>
+        <div
+          v-if="choosingStartFor === collection.id"
+          class="rounded-lg border border-dashed border-primary-container/40 p-1.5 space-y-1 text-[14px]"
+        >
+          <p class="px-1 text-[13px] text-outline">Start the new pass with…</p>
+          <button
+            class="w-full flex items-center gap-2 px-2 py-1 rounded-md hover:bg-surface-hover text-left text-on-surface"
+            @click="addPass(collection.id, 'nothing')"
+          >
+            <span class="material-symbols-outlined text-[16px] text-outline">check_box_outline_blank</span>
+            No photos (add them later)
+          </button>
+          <button
+            class="w-full flex items-center gap-2 px-2 py-1 rounded-md hover:bg-surface-hover text-left text-on-surface"
+            @click="addPass(collection.id, 'negatives')"
+          >
+            <span class="material-symbols-outlined text-[16px] text-primary-container">photo_library</span>
+            All {{ collection.photoCount.toLocaleString() }} Original Negatives
+          </button>
+          <button class="w-full px-2 py-0.5 text-left text-[13px] text-outline hover:text-on-surface" @click="choosingStartFor = null">
+            Cancel
+          </button>
+        </div>
         <button
+          v-else
           class="w-full flex items-center justify-center gap-1.5 py-1.5 px-2 bg-surface-container-lowest hover:bg-surface-container border border-dashed border-outline-delicate hover:border-primary-container/40 rounded-lg text-on-surface-variant hover:text-on-surface text-[14px] transition-colors"
-          @click="addPass(collection.id)"
+          @click="choosingStartFor = collection.id"
         >
           <span class="material-symbols-outlined text-[16px] text-primary-container">add_circle</span>
           <span>+ Add Pass</span>

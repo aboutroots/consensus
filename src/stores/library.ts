@@ -105,6 +105,13 @@ export const useLibraryStore = defineStore("library", () => {
       : (photosByPass.value[view.passId] ?? []);
   }
 
+  /** Whether the Photo list of a view has been loaded (it may still be empty). */
+  function photosLoaded(view: GalleryView): boolean {
+    return view.kind === "negatives"
+      ? view.collectionId in photosByCollection.value
+      : view.passId in photosByPass.value;
+  }
+
   function collectionById(id: number): Collection | undefined {
     return collections.value.find((collection) => collection.id === id);
   }
@@ -144,6 +151,7 @@ export const useLibraryStore = defineStore("library", () => {
     removePerson,
     loadPhotos,
     photosOf,
+    photosLoaded,
     collectionById,
     passById,
     passesOf,
