@@ -35,7 +35,7 @@ watchEffect(() => {
 <template>
   <div
     v-if="library.loaded && library.collections.length === 0"
-    class="h-[calc(100vh-2.25rem-2rem)] flex flex-col items-center justify-center gap-3 text-on-surface-variant"
+    class="h-full flex flex-col items-center justify-center gap-3 text-on-surface-variant"
   >
     <button
       class="flex items-center gap-1.5 py-1.5 px-3 bg-surface-container-low hover:bg-surface-hover border border-outline-delicate rounded-lg text-on-surface text-[16px] transition-colors"

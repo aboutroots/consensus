@@ -50,11 +50,13 @@ const breadcrumbs = computed(() => {
 <template>
   <AppTopbar :breadcrumbs="breadcrumbs" />
   <AppSidebar v-if="!ui.sidebarCollapsed" />
-  <div :class="ui.sidebarCollapsed ? '' : 'pl-80'">
-    <main class="w-full pt-9 min-h-screen bg-main">
-      <router-view />
-    </main>
-  </div>
+  <!-- The window itself never scrolls (see main.css); this area between the bars does. -->
+  <main
+    class="app-scroll fixed top-9 bottom-8 right-0 overflow-y-auto overflow-x-hidden bg-main"
+    :class="ui.sidebarCollapsed ? 'left-0' : 'left-80'"
+  >
+    <router-view />
+  </main>
   <BottomStatusBar />
   <ConflictDialog />
 </template>

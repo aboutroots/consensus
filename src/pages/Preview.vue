@@ -127,7 +127,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
 </script>
 
 <template>
-  <div class="relative flex flex-col w-full h-[calc(100vh-2.25rem-2rem)]">
+  <div class="relative flex flex-col w-full h-full">
     <EdgeToggle
       v-if="ui.viewerStripHidden"
       class="absolute top-1.5 left-1/2 -translate-x-1/2 z-40"

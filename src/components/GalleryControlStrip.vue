@@ -34,7 +34,7 @@ defineEmits<{
 
 <template>
   <div
-    class="sticky top-9 z-30 w-full bg-panel-strip px-space-lg py-2.5 flex flex-col gap-2 border-b border-divider"
+    class="sticky top-0 z-30 w-full bg-panel-strip px-space-lg py-2.5 flex flex-col gap-2 border-b border-divider"
   >
     <div class="flex items-center justify-between gap-space-md">
       <StatsSummary :reviewed="reviewed" :total="total" :chips="chips" />
