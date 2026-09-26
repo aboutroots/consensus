@@ -47,6 +47,14 @@ export const useLibraryStore = defineStore("library", () => {
     passes.value = passes.value.filter((pass) => pass.collectionId !== collectionId);
   }
 
+  /** Appends Photos to a Pass; its count and (if loaded) Photo list update at once. */
+  async function addPhotosToPass(passId: number, photoIds: number[]) {
+    const updated = await passesApi.addPhotosToPass(passId, photoIds);
+    const pass = passById(passId);
+    if (pass) pass.photoCount = updated.photoCount;
+    if (photosByPass.value[passId]) photosByPass.value[passId] = await passesApi.passPhotos(passId);
+  }
+
   async function renamePass(passId: number, name: string) {
     await passesApi.renamePass(passId, name);
     const pass = passById(passId);
@@ -120,6 +128,7 @@ export const useLibraryStore = defineStore("library", () => {
     deleteCollection,
     deletePass,
     renamePass,
+    addPhotosToPass,
     addPerson,
     removePerson,
     loadPhotos,

@@ -9,6 +9,7 @@ defineProps<{
 defineEmits<{
   "select-all": [];
   "create-pass": [event: MouseEvent];
+  "add-to-pass": [event: MouseEvent];
   export: [format: ExportFormat];
 }>();
 </script>
@@ -30,6 +31,14 @@ defineEmits<{
     >
       <span class="material-symbols-outlined text-[18px] text-primary-container">add_circle</span>
       Create pass
+    </button>
+    <button
+      class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg hover:bg-surface-hover disabled:opacity-40 disabled:hover:bg-transparent"
+      :disabled="!selectedCount"
+      @click="$emit('add-to-pass', $event)"
+    >
+      <span class="material-symbols-outlined text-[18px] text-primary-container">playlist_add</span>
+      Add to pass
     </button>
     <button
       class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg hover:bg-surface-hover disabled:opacity-40 disabled:hover:bg-transparent"

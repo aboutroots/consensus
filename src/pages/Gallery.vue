@@ -55,7 +55,8 @@ function openFullPreview() {
 }
 
 const menu = ref<{ x: number; y: number } | null>(null);
-const naming = ref(false);
+/** What the popup shows: every action, the new-pass name form, or only the Passes to add to. */
+const menuMode = ref<"actions" | "name" | "add">("actions");
 const passName = ref("");
 const menuError = ref<string | null>(null);
 const nameInput = ref<HTMLInputElement>();
@@ -63,19 +64,48 @@ const nameInput = ref<HTMLInputElement>();
 function openMenu(photoId: number, event: MouseEvent) {
   selection.includeForMenu(photoId);
   menu.value = { x: event.clientX, y: event.clientY };
-  naming.value = false;
+  menuMode.value = "actions";
   menuError.value = null;
 }
 
 function closeMenu() {
   menu.value = null;
-  naming.value = false;
+  menuMode.value = "actions";
+}
+
+/** Other Passes of this Collection that the Selection can be added to. */
+const targetPasses = computed(() => {
+  const collection = library.collectionOf(props.view);
+  if (!collection) return [];
+  const currentPassId = props.view.kind === "negatives" ? undefined : props.view.passId;
+  return library.passesOf(collection.id).filter((pass) => pass.id !== currentPassId);
+});
+
+async function addSelectionTo(passId: number) {
+  try {
+    await library.addPhotosToPass(passId, selection.ids());
+    closeMenu();
+  } catch (error) {
+    menuError.value = String(error);
+  }
+}
+
+/** Opens a popup just above an action bar button, sized for `rows` menu rows. */
+function openAboveButton(event: MouseEvent, rows: number) {
+  const button = (event.currentTarget as HTMLElement).getBoundingClientRect();
+  menu.value = { x: button.left, y: button.top - 16 - rows * 38 };
+  menuError.value = null;
+}
+
+function addFromBar(event: MouseEvent) {
+  openAboveButton(event, Math.max(1, targetPasses.value.length) + 1);
+  menuMode.value = "add";
 }
 
 async function startNaming() {
   const collection = library.collectionOf(props.view);
   passName.value = collection ? `Pass ${library.passesOf(collection.id).length + 1}` : "";
-  naming.value = true;
+  menuMode.value = "name";
   await nextTick();
   nameInput.value?.select();
 }
@@ -87,9 +117,7 @@ function cycleVerdict(photoId: number, participantId: number) {
 
 /** Opens the pass-naming form just above the action bar button that asked for it. */
 function nameFromBar(event: MouseEvent) {
-  const button = (event.currentTarget as HTMLElement).getBoundingClientRect();
-  menu.value = { x: button.left, y: button.top - 110 };
-  menuError.value = null;
+  openAboveButton(event, 2);
   startNaming();
 }
 
@@ -178,12 +206,13 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
         :selected-count="selection.selected.value.size"
         @select-all="selection.selectAll"
         @create-pass="nameFromBar"
+        @add-to-pass="addFromBar"
         @export="exportSelection"
       />
     </div>
 
     <ContextMenu v-if="menu" :x="menu.x" :y="menu.y" @close="closeMenu">
-      <form v-if="naming" class="px-3 py-2 space-y-1.5" @submit.prevent="createPassFromSelection">
+      <form v-if="menuMode === 'name'" class="px-3 py-2 space-y-1.5" @submit.prevent="createPassFromSelection">
         <p class="text-[14px] text-on-surface-variant">
           New pass with {{ selection.selected.value.size }} photo{{ selection.selected.value.size === 1 ? "" : "s" }}
         </p>
@@ -195,19 +224,41 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
         <p v-if="menuError" class="text-[13px] text-secondary">{{ menuError }}</p>
       </form>
       <template v-else>
-        <button class="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-surface-hover text-left" @click="startNaming">
-          <span class="material-symbols-outlined text-[18px] text-primary-container">add_circle</span>
-          Create new pass… ({{ selection.selected.value.size }})
-        </button>
-        <div class="h-[1px] bg-divider my-1" />
-        <button class="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-surface-hover text-left" @click="exportSelection('raw')">
-          <span class="material-symbols-outlined text-[18px] text-tertiary">file_copy</span>
-          Export RAW files…
-        </button>
-        <button class="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-surface-hover text-left" @click="exportSelection('jpg')">
-          <span class="material-symbols-outlined text-[18px] text-tertiary">image</span>
-          Export JPGs (max 5 MB)…
-        </button>
+        <template v-if="menuMode === 'add' || targetPasses.length">
+          <p class="px-3 pt-1.5 pb-1 text-[12px] uppercase tracking-wider text-outline">
+            Add {{ selection.selected.value.size }} to pass
+          </p>
+          <button
+            v-for="pass in targetPasses"
+            :key="pass.id"
+            class="w-full flex items-center justify-between gap-4 px-3 py-1.5 hover:bg-surface-hover text-left"
+            @click="addSelectionTo(pass.id)"
+          >
+            <span class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-[18px] text-primary-container">playlist_add</span>
+              {{ pass.name }}
+            </span>
+            <span class="text-[13px] text-outline">{{ pass.photoCount }}</span>
+          </button>
+          <p v-if="!targetPasses.length" class="px-3 py-1.5 text-[14px] text-outline">No other pass in this collection yet.</p>
+          <p v-if="menuError" class="px-3 pb-1 text-[13px] text-secondary">{{ menuError }}</p>
+        </template>
+        <template v-if="menuMode === 'actions'">
+          <div v-if="targetPasses.length" class="h-[1px] bg-divider my-1" />
+          <button class="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-surface-hover text-left" @click="startNaming">
+            <span class="material-symbols-outlined text-[18px] text-primary-container">add_circle</span>
+            Create new pass… ({{ selection.selected.value.size }})
+          </button>
+          <div class="h-[1px] bg-divider my-1" />
+          <button class="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-surface-hover text-left" @click="exportSelection('raw')">
+            <span class="material-symbols-outlined text-[18px] text-tertiary">file_copy</span>
+            Export RAW files…
+          </button>
+          <button class="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-surface-hover text-left" @click="exportSelection('jpg')">
+            <span class="material-symbols-outlined text-[18px] text-tertiary">image</span>
+            Export JPGs (max 5 MB)…
+          </button>
+        </template>
       </template>
     </ContextMenu>
   </div>

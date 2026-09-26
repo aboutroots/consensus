@@ -131,6 +131,38 @@ pub fn photos(conn: &Connection, pass_id: i64) -> rusqlite::Result<Vec<Photo>> {
     rows.collect()
 }
 
+/// Appends `photo_ids` to a Pass in the given order, skipping Photos it already has. Fails, adding
+/// nothing, if any Photo is not in the Pass's Collection.
+pub fn add_photos(conn: &mut Connection, pass_id: i64, photo_ids: &[i64]) -> Result<Pass, String> {
+    let tx = conn.transaction().map_err(|e| e.to_string())?;
+    let (collection_id, mut next_position): (i64, i64) = tx
+        .query_row(
+            "SELECT collection_id, (SELECT COALESCE(MAX(position) + 1, 0) FROM pass_photos WHERE pass_id = p.id)
+             FROM passes p WHERE id = ?1",
+            params![pass_id],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .map_err(|e| e.to_string())?;
+    {
+        let mut in_collection = tx
+            .prepare("SELECT 1 FROM collection_photos WHERE collection_id = ?1 AND photo_id = ?2")
+            .map_err(|e| e.to_string())?;
+        let mut add = tx
+            .prepare("INSERT OR IGNORE INTO pass_photos (pass_id, photo_id, position) VALUES (?1, ?2, ?3)")
+            .map_err(|e| e.to_string())?;
+        for photo_id in photo_ids {
+            if !in_collection.exists(params![collection_id, photo_id]).map_err(|e| e.to_string())? {
+                return Err(format!("Photo {photo_id} is not in this collection"));
+            }
+            if add.execute(params![pass_id, photo_id, next_position]).map_err(|e| e.to_string())? > 0 {
+                next_position += 1;
+            }
+        }
+    }
+    tx.commit().map_err(|e| e.to_string())?;
+    get(conn, pass_id)
+}
+
 /// Renames a Pass; the new name is trimmed and must not be empty.
 pub fn rename(conn: &Connection, pass_id: i64, name: &str) -> Result<(), String> {
     let name = name.trim();
@@ -246,6 +278,31 @@ mod tests {
         let pass = create(&mut conn, finland, &finland_photos, None, Some(kyoto_pass.id)).unwrap();
 
         assert_eq!(pass.participants.len(), 1);
+    }
+
+    #[test]
+    fn adding_photos_appends_new_ones_in_order_and_skips_present_ones() {
+        let mut conn = open_in_memory();
+        let (collection_id, photo_ids) = collection(&mut conn, "Finland");
+        let pass = create(&mut conn, collection_id, &[photo_ids[1]], None, None).unwrap();
+
+        let pass = add_photos(&mut conn, pass.id, &[photo_ids[2], photo_ids[1], photo_ids[0]]).unwrap();
+
+        let filenames: Vec<String> = photos(&conn, pass.id).unwrap().into_iter().map(|p| p.filename).collect();
+        assert_eq!(filenames, ["B.RAF", "C.RAF", "A.RAF"]);
+        assert_eq!(pass.photo_count, 3);
+    }
+
+    #[test]
+    fn adding_a_photo_from_another_collection_adds_nothing() {
+        let mut conn = open_in_memory();
+        let (finland, finland_photos) = collection(&mut conn, "Finland");
+        let kyoto = collections::create(&mut conn, "Kyoto", &[PathBuf::from("/kyoto/X.RAF")]).unwrap();
+        let foreign = collections::photos(&conn, kyoto.id).unwrap()[0].id;
+        let pass = create(&mut conn, finland, &finland_photos[..1], None, None).unwrap();
+
+        assert!(add_photos(&mut conn, pass.id, &[finland_photos[1], foreign]).is_err());
+        assert_eq!(get(&conn, pass.id).unwrap().photo_count, 1);
     }
 
     #[test]

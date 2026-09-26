@@ -38,6 +38,11 @@ export function createPass(
   });
 }
 
+/** Appends Photos to a Pass, skipping ones it already has; returns the updated Pass. */
+export function addPhotosToPass(passId: number, photoIds: number[]): Promise<Pass> {
+  return invoke("add_photos_to_pass", { passId, photoIds });
+}
+
 export function renamePass(passId: number, name: string): Promise<void> {
   return invoke("rename_pass", { passId, name });
 }

@@ -62,6 +62,12 @@ fn delete_collection(db: State<Db>, collection_id: i64) -> CommandResult<()> {
     collections::delete(&db.0.lock().unwrap(), collection_id).map_err(|e| e.to_string())
 }
 
+/// Appends Photos to a Pass, skipping ones it already has; returns the updated Pass.
+#[tauri::command]
+fn add_photos_to_pass(db: State<Db>, pass_id: i64, photo_ids: Vec<i64>) -> CommandResult<Pass> {
+    passes::add_photos(&mut db.0.lock().unwrap(), pass_id, &photo_ids)
+}
+
 #[tauri::command]
 fn rename_pass(db: State<Db>, pass_id: i64, name: String) -> CommandResult<()> {
     passes::rename(&db.0.lock().unwrap(), pass_id, &name)
@@ -212,6 +218,7 @@ pub fn run() {
             delete_collection,
             delete_pass,
             rename_pass,
+            add_photos_to_pass,
             export_photo
         ])
         .run(tauri::generate_context!())
