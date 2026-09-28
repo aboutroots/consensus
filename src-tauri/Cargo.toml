@@ -1,6 +1,6 @@
 [package]
 name = "consensus"
-version = "0.2.0"
+version = "0.2.1"
 description = "Narrow a folder of RAW photos down together, blind first, then jointly"
 authors = ["aboutroots"]
 edition = "2021"
