@@ -4,6 +4,10 @@ A local desktop app (Linux, Windows) for narrowing a large folder of RAW photos 
 final set with other people: everyone picks independently and blind, then you compare, decide
 together, and repeat on the shortlist. Photos never leave the disk and are never modified.
 
+
+<img width="1612" height="916" alt="consensus" src="https://github.com/user-attachments/assets/dec5bde6-bc9d-4e14-8749-7b0667dde3bb" />
+
+
 The domain vocabulary is in [`CONTEXT.md`](CONTEXT.md); the product spec is in
 [`docs/prd.md`](docs/prd.md).
 
